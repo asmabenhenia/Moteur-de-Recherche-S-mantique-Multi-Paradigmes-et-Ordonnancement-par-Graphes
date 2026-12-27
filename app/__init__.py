@@ -1,0 +1,1 @@
+"""Streamlit academic interface package."""

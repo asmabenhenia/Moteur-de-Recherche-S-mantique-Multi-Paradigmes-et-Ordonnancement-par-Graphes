@@ -1,0 +1,11 @@
+{
+  "library_method": "networkx.pagerank",
+  "l1_difference": 0.0008868740954611108,
+  "l2_difference": 0.000288368117981766,
+  "max_absolute_difference": 0.00020479497790135137,
+  "spearman_correlation": 0.9999999997898423,
+  "top10_overlap": 10,
+  "scratch_time_sec": 0.295421399991028,
+  "library_time_sec": 0.5339815999614075,
+  "explanation": "Small differences arise from distinct numerical procedures (sparse power iteration with L1 stopping criterion vs. library linear/iterative solver with its own tolerance) and floating-point accumulation order; rank ordering should remain nearly identical."
+}

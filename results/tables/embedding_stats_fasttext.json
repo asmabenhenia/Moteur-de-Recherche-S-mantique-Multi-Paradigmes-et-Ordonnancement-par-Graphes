@@ -1,0 +1,11 @@
+{
+  "method": "fasttext",
+  "embedding_dim": 300,
+  "num_documents": 20000,
+  "training_sec": 148.262,
+  "encoding_sec": 15.101,
+  "embedding_bytes": 24000000,
+  "index_bytes": 24160173,
+  "index_type": "Flat",
+  "model_name": "fasttext"
+}

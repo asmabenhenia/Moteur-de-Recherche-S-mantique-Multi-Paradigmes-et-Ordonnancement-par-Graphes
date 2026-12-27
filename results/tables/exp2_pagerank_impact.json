@@ -1,0 +1,3443 @@
+{
+  "method": "transformer",
+  "mode": "dev",
+  "summary": [
+    {
+      "mode": "A_semantic_only",
+      "mean_pagerank": 2.0809928358636378e-05,
+      "median_pagerank": 5.292628542837539e-06,
+      "mean_in_degree": 3.68,
+      "median_in_degree": 0.0,
+      "mean_year": 2017.22,
+      "mean_similarity": 0.5045991918444633,
+      "mean_bm25": 6.35359902381897
+    },
+    {
+      "mode": "B_hybrid_global",
+      "mean_pagerank": 4.2180773565656185e-05,
+      "median_pagerank": 5.292628542837539e-06,
+      "mean_in_degree": 7.26,
+      "median_in_degree": 0.0,
+      "mean_year": 2016.3,
+      "mean_similarity": 0.47725376665592195,
+      "mean_bm25": 7.471089622974396
+    },
+    {
+      "mode": "C_hybrid_personalized",
+      "mean_pagerank": 0.0390814376287811,
+      "median_pagerank": 0.03008257825869242,
+      "mean_in_degree": 4.61,
+      "median_in_degree": 0.0,
+      "mean_year": 2017.0,
+      "mean_similarity": 0.49571900099515914,
+      "mean_bm25": 7.119096279144287
+    }
+  ],
+  "mean_rank_in_A_of_BC_results": {
+    "B_hybrid_global": 9.2,
+    "C_hybrid_personalized": 7.88
+  },
+  "interpretation": "All values are measured graph statistics of the retrieved Top-10 papers, not human relevance judgments. Compared with A (lambda3=0), B (Global PageRank) raises mean in-degree and mean Global PageRank by promoting more-cited papers; C (Personalized PageRank) uses a query-conditioned teleportation vector, so its absolute PageRank scale is not numerically comparable with A/B and should be interpreted through rank movement and in-degree instead. 'mean_rank_in_A_of_BC_results' reports the mean position in A's Top-10 of papers returned by B/C (higher = stronger reranking). No paper is labelled foundational without supporting observed in-degree/PageRank.",
+  "top10_per_query": {
+    "q01": {
+      "query": "neural network language representation",
+      "category": "synonyms",
+      "A_semantic_only": [
+        {
+          "node_id": 24679,
+          "paper_id": "2949822278",
+          "title": "analyzing and interpreting neural networks for nlp a report on the first blackboxnlp workshop",
+          "semantic_similarity": 0.6544054746627808,
+          "bm25_score": 4.022881984710693,
+          "pagerank_score": 9.066455211725925e-06,
+          "in_degree": 2,
+          "year": 2019,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 79790,
+          "paper_id": "2507846221",
+          "title": "sequential recurrent neural networks for language modeling",
+          "semantic_similarity": 0.6082988977432251,
+          "bm25_score": 3.6202774047851562,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9336944996184898
+        },
+        {
+          "node_id": 153601,
+          "paper_id": "1888026739",
+          "title": "a primer on neural network models for natural language processing",
+          "semantic_similarity": 0.5957335829734802,
+          "bm25_score": 3.865027904510498,
+          "pagerank_score": 8.600825717955687e-05,
+          "in_degree": 13,
+          "year": 2015,
+          "final_score": 0.9156244207073456
+        },
+        {
+          "node_id": 162987,
+          "paper_id": "2176796957",
+          "title": "alternative structures for character level rnns",
+          "semantic_similarity": 0.5850560665130615,
+          "bm25_score": 4.344571113586426,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.9002691694820135
+        },
+        {
+          "node_id": 29884,
+          "paper_id": "2949536053",
+          "title": "correlating neural and symbolic representations of language",
+          "semantic_similarity": 0.5797513127326965,
+          "bm25_score": 4.9152679443359375,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8926404453973457
+        },
+        {
+          "node_id": 81340,
+          "paper_id": "2887879157",
+          "title": "learning explanations from language data",
+          "semantic_similarity": 0.5745624303817749,
+          "bm25_score": 4.382315635681152,
+          "pagerank_score": 9.083294944013754e-06,
+          "in_degree": 2,
+          "year": 2018,
+          "final_score": 0.8851783550908168
+        },
+        {
+          "node_id": 99606,
+          "paper_id": "2586064251",
+          "title": "symbolic distributed and distributional representations for natural language processing in the era of deep learning a survey",
+          "semantic_similarity": 0.5653484463691711,
+          "bm25_score": 4.792558670043945,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.8719277982010945
+        },
+        {
+          "node_id": 110305,
+          "paper_id": "2781148822",
+          "title": "tensor product generation networks for deep nlp modeling",
+          "semantic_similarity": 0.5627970695495605,
+          "bm25_score": 3.8376855850219727,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.8682586835543658
+        },
+        {
+          "node_id": 75466,
+          "paper_id": "2974048280",
+          "title": "word recognition competition and activation in a model of visually grounded speech",
+          "semantic_similarity": 0.5576958656311035,
+          "bm25_score": 3.9972622394561768,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8609226829019739
+        },
+        {
+          "node_id": 9448,
+          "paper_id": "2607106700",
+          "title": "learning joint multilingual sentence representations with neural machine translation",
+          "semantic_similarity": 0.5565844178199768,
+          "bm25_score": 5.130429744720459,
+          "pagerank_score": 7.747314591437397e-06,
+          "in_degree": 2,
+          "year": 2017,
+          "final_score": 0.859324318673086
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 27281,
+          "paper_id": "2949563612",
+          "title": "finding function in form compositional character models for open vocabulary word representation",
+          "semantic_similarity": 0.5287948250770569,
+          "bm25_score": 5.158941745758057,
+          "pagerank_score": 0.000307427151620057,
+          "in_degree": 26,
+          "year": 2015,
+          "final_score": 0.7849257658805061
+        },
+        {
+          "node_id": 12742,
+          "paper_id": "2951714314",
+          "title": "one billion word benchmark for measuring progress in statistical language modeling",
+          "semantic_similarity": 0.5318046808242798,
+          "bm25_score": 4.715787887573242,
+          "pagerank_score": 0.00031429386633427623,
+          "in_degree": 32,
+          "year": 2013,
+          "final_score": 0.7601582197853738
+        },
+        {
+          "node_id": 21991,
+          "paper_id": "2949679234",
+          "title": "compositional morphology for word representations and language modelling",
+          "semantic_similarity": 0.4632682204246521,
+          "bm25_score": 5.383328437805176,
+          "pagerank_score": 0.0002993163290735635,
+          "in_degree": 9,
+          "year": 2014,
+          "final_score": 0.7556690141863855
+        },
+        {
+          "node_id": 153601,
+          "paper_id": "1888026739",
+          "title": "a primer on neural network models for natural language processing",
+          "semantic_similarity": 0.5957335829734802,
+          "bm25_score": 3.865027904510498,
+          "pagerank_score": 8.600825717955687e-05,
+          "in_degree": 13,
+          "year": 2015,
+          "final_score": 0.7176419441291729
+        },
+        {
+          "node_id": 55155,
+          "paper_id": "2908834655",
+          "title": "what do language representations really represent",
+          "semantic_similarity": 0.5366786122322083,
+          "bm25_score": 5.54552698135376,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7148575346314741
+        },
+        {
+          "node_id": 9448,
+          "paper_id": "2607106700",
+          "title": "learning joint multilingual sentence representations with neural machine translation",
+          "semantic_similarity": 0.5565844178199768,
+          "bm25_score": 5.130429744720459,
+          "pagerank_score": 7.747314591437397e-06,
+          "in_degree": 2,
+          "year": 2017,
+          "final_score": 0.7114929782575949
+        },
+        {
+          "node_id": 24679,
+          "paper_id": "2949822278",
+          "title": "analyzing and interpreting neural networks for nlp a report on the first blackboxnlp workshop",
+          "semantic_similarity": 0.6544054746627808,
+          "bm25_score": 4.022881984710693,
+          "pagerank_score": 9.066455211725925e-06,
+          "in_degree": 2,
+          "year": 2019,
+          "final_score": 0.7105142367219919
+        },
+        {
+          "node_id": 11889,
+          "paper_id": "2220350356",
+          "title": "character based neural machine translation",
+          "semantic_similarity": 0.5364620685577393,
+          "bm25_score": 4.679131984710693,
+          "pagerank_score": 3.849465961398596e-05,
+          "in_degree": 10,
+          "year": 2015,
+          "final_score": 0.7097685057843683
+        },
+        {
+          "node_id": 29884,
+          "paper_id": "2949536053",
+          "title": "correlating neural and symbolic representations of language",
+          "semantic_similarity": 0.5797513127326965,
+          "bm25_score": 4.9152679443359375,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7039714646823767
+        },
+        {
+          "node_id": 99606,
+          "paper_id": "2586064251",
+          "title": "symbolic distributed and distributional representations for natural language processing in the era of deep learning a survey",
+          "semantic_similarity": 0.5653484463691711,
+          "bm25_score": 4.792558670043945,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.6871042957327287
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 55155,
+          "paper_id": "2908834655",
+          "title": "what do language representations really represent",
+          "semantic_similarity": 0.5366786122322083,
+          "bm25_score": 5.54552698135376,
+          "pagerank_score": 0.000994956348982678,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9134310341763289
+        },
+        {
+          "node_id": 29884,
+          "paper_id": "2949536053",
+          "title": "correlating neural and symbolic representations of language",
+          "semantic_similarity": 0.5797513127326965,
+          "bm25_score": 4.9152679443359375,
+          "pagerank_score": 0.027879536622794802,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9035127541157707
+        },
+        {
+          "node_id": 9448,
+          "paper_id": "2607106700",
+          "title": "learning joint multilingual sentence representations with neural machine translation",
+          "semantic_similarity": 0.5565844178199768,
+          "bm25_score": 5.130429744720459,
+          "pagerank_score": 0.013419476894114409,
+          "in_degree": 2,
+          "year": 2017,
+          "final_score": 0.9015403829466744
+        },
+        {
+          "node_id": 24679,
+          "paper_id": "2949822278",
+          "title": "analyzing and interpreting neural networks for nlp a report on the first blackboxnlp workshop",
+          "semantic_similarity": 0.6544054746627808,
+          "bm25_score": 4.022881984710693,
+          "pagerank_score": 0.07447627804490899,
+          "in_degree": 2,
+          "year": 2019,
+          "final_score": 0.8972291690222958
+        },
+        {
+          "node_id": 99606,
+          "paper_id": "2586064251",
+          "title": "symbolic distributed and distributional representations for natural language processing in the era of deep learning a survey",
+          "semantic_similarity": 0.5653484463691711,
+          "bm25_score": 4.792558670043945,
+          "pagerank_score": 0.018889698989094792,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.8865325508695573
+        },
+        {
+          "node_id": 27281,
+          "paper_id": "2949563612",
+          "title": "finding function in form compositional character models for open vocabulary word representation",
+          "semantic_similarity": 0.5287948250770569,
+          "bm25_score": 5.158941745758057,
+          "pagerank_score": 0.015192539679434035,
+          "in_degree": 26,
+          "year": 2015,
+          "final_score": 0.8853460758458163
+        },
+        {
+          "node_id": 62870,
+          "paper_id": "2791412059",
+          "title": "neural lattice language models",
+          "semantic_similarity": 0.5356196165084839,
+          "bm25_score": 5.094534397125244,
+          "pagerank_score": 0.0003339283953957234,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8846931762012343
+        },
+        {
+          "node_id": 22965,
+          "paper_id": "2756701522",
+          "title": "input to output gate to improve rnn language models",
+          "semantic_similarity": 0.5465291738510132,
+          "bm25_score": 4.761749267578125,
+          "pagerank_score": 0.007143320053605309,
+          "in_degree": 1,
+          "year": 2017,
+          "final_score": 0.8721767103551117
+        },
+        {
+          "node_id": 162987,
+          "paper_id": "2176796957",
+          "title": "alternative structures for character level rnns",
+          "semantic_similarity": 0.5850560665130615,
+          "bm25_score": 4.344571113586426,
+          "pagerank_score": 0.031190554509632474,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.8718810743837557
+        },
+        {
+          "node_id": 81340,
+          "paper_id": "2887879157",
+          "title": "learning explanations from language data",
+          "semantic_similarity": 0.5745624303817749,
+          "bm25_score": 4.382315635681152,
+          "pagerank_score": 0.037301734888662674,
+          "in_degree": 2,
+          "year": 2018,
+          "final_score": 0.867463406525315
+        }
+      ]
+    },
+    "q02": {
+      "query": "graph structured convolution message passing",
+      "category": "synonyms",
+      "A_semantic_only": [
+        {
+          "node_id": 77681,
+          "paper_id": "2948598318",
+          "title": "break the ceiling stronger multi scale deep graph convolutional networks",
+          "semantic_similarity": 0.5866003036499023,
+          "bm25_score": 5.187290668487549,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 9808,
+          "paper_id": "2940861961",
+          "title": "graph optimized convolutional networks",
+          "semantic_similarity": 0.5757318735122681,
+          "bm25_score": 5.528477668762207,
+          "pagerank_score": 7.54199675202851e-06,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.9848498375222303
+        },
+        {
+          "node_id": 92928,
+          "paper_id": "2406128552",
+          "title": "learning convolutional neural networks for graphs",
+          "semantic_similarity": 0.5617526769638062,
+          "bm25_score": 4.875735282897949,
+          "pagerank_score": 0.0005474618719853309,
+          "in_degree": 37,
+          "year": 2016,
+          "final_score": 0.9653633894946981
+        },
+        {
+          "node_id": 89039,
+          "paper_id": "2519887557",
+          "title": "semi supervised classification with graph convolutional networks",
+          "semantic_similarity": 0.5597792267799377,
+          "bm25_score": 5.537355422973633,
+          "pagerank_score": 0.00041139353028962864,
+          "in_degree": 150,
+          "year": 2016,
+          "final_score": 0.962612477859
+        },
+        {
+          "node_id": 41651,
+          "paper_id": "2805411410",
+          "title": "lovasz convolutional networks",
+          "semantic_similarity": 0.5512707829475403,
+          "bm25_score": 5.297183036804199,
+          "pagerank_score": 5.667523244369367e-06,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.950752043107946
+        },
+        {
+          "node_id": 136029,
+          "paper_id": "2962837172",
+          "title": "image classification with hierarchical multigraph networks",
+          "semantic_similarity": 0.5507752895355225,
+          "bm25_score": 3.797053813934326,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9500613448558829
+        },
+        {
+          "node_id": 113246,
+          "paper_id": "2948133842",
+          "title": "variational spectral graph convolutional networks",
+          "semantic_similarity": 0.5376933217048645,
+          "bm25_score": 4.623183250427246,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9318255982343782
+        },
+        {
+          "node_id": 98512,
+          "paper_id": "2809418595",
+          "title": "large scale learnable graph convolutional networks",
+          "semantic_similarity": 0.5343595743179321,
+          "bm25_score": 5.171938896179199,
+          "pagerank_score": 1.439070464349367e-05,
+          "in_degree": 5,
+          "year": 2018,
+          "final_score": 0.9271784860082091
+        },
+        {
+          "node_id": 165335,
+          "paper_id": "3010397017",
+          "title": "pushnet efficient and adaptive neural message passing",
+          "semantic_similarity": 0.5318806171417236,
+          "bm25_score": 8.254091262817383,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.9237229175848592
+        },
+        {
+          "node_id": 155378,
+          "paper_id": "2796026362",
+          "title": "graph convolutional neural networks via scattering",
+          "semantic_similarity": 0.5313031673431396,
+          "bm25_score": 4.840081214904785,
+          "pagerank_score": 6.192375826513927e-06,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.9229179753659266
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 89039,
+          "paper_id": "2519887557",
+          "title": "semi supervised classification with graph convolutional networks",
+          "semantic_similarity": 0.5597792267799377,
+          "bm25_score": 5.537355422973633,
+          "pagerank_score": 0.00041139353028962864,
+          "in_degree": 150,
+          "year": 2016,
+          "final_score": 0.752396967658477
+        },
+        {
+          "node_id": 92928,
+          "paper_id": "2406128552",
+          "title": "learning convolutional neural networks for graphs",
+          "semantic_similarity": 0.5617526769638062,
+          "bm25_score": 4.875735282897949,
+          "pagerank_score": 0.0005474618719853309,
+          "in_degree": 37,
+          "year": 2016,
+          "final_score": 0.7351238386735652
+        },
+        {
+          "node_id": 165335,
+          "paper_id": "3010397017",
+          "title": "pushnet efficient and adaptive neural message passing",
+          "semantic_similarity": 0.5318806171417236,
+          "bm25_score": 8.254091262817383,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.7334464621497738
+        },
+        {
+          "node_id": 84341,
+          "paper_id": "2952254971",
+          "title": "neural message passing for quantum chemistry",
+          "semantic_similarity": 0.3942244052886963,
+          "bm25_score": 7.880512237548828,
+          "pagerank_score": 0.00013732005669691902,
+          "in_degree": 61,
+          "year": 2017,
+          "final_score": 0.7120280278503963
+        },
+        {
+          "node_id": 15693,
+          "paper_id": "2977127165",
+          "title": "policy message passing a new algorithm for probabilistic graph inference",
+          "semantic_similarity": 0.5271871089935303,
+          "bm25_score": 7.307785511016846,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.6940708393292216
+        },
+        {
+          "node_id": 55603,
+          "paper_id": "2968913877",
+          "title": "message passing attention networks for document understanding",
+          "semantic_similarity": 0.4627896845340729,
+          "bm25_score": 8.335806846618652,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.6932528852020192
+        },
+        {
+          "node_id": 119987,
+          "paper_id": "2951583185",
+          "title": "xception deep learning with depthwise separable convolutions",
+          "semantic_similarity": 0.30521759390830994,
+          "bm25_score": 8.702665328979492,
+          "pagerank_score": 0.00016238772875102825,
+          "in_degree": 79,
+          "year": 2016,
+          "final_score": 0.6919317455124115
+        },
+        {
+          "node_id": 136642,
+          "paper_id": "2610971674",
+          "title": "the dynamics of message passing on dense graphs with applications to compressed sensing",
+          "semantic_similarity": 0.3727664053440094,
+          "bm25_score": 7.307197570800781,
+          "pagerank_score": 0.00014202630430129083,
+          "in_degree": 29,
+          "year": 2011,
+          "final_score": 0.6773168301878594
+        },
+        {
+          "node_id": 30948,
+          "paper_id": "2803679278",
+          "title": "parallel transport convolution a new tool for convolutional neural networks on manifolds",
+          "semantic_similarity": 0.44758152961730957,
+          "bm25_score": 8.139981269836426,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.6761740647514091
+        },
+        {
+          "node_id": 113603,
+          "paper_id": "2974832202",
+          "title": "deep message passing on sets",
+          "semantic_similarity": 0.4621603786945343,
+          "bm25_score": 7.689455032348633,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.6679744778898394
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 165335,
+          "paper_id": "3010397017",
+          "title": "pushnet efficient and adaptive neural message passing",
+          "semantic_similarity": 0.5318806171417236,
+          "bm25_score": 8.254091262817383,
+          "pagerank_score": 0.014610785315153713,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.9326865948022494
+        },
+        {
+          "node_id": 15693,
+          "paper_id": "2977127165",
+          "title": "policy message passing a new algorithm for probabilistic graph inference",
+          "semantic_similarity": 0.5271871089935303,
+          "bm25_score": 7.307785511016846,
+          "pagerank_score": 0.012254689544096187,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8932599390507994
+        },
+        {
+          "node_id": 64843,
+          "paper_id": "2976166297",
+          "title": "attributed graph learning with 2 d graph convolution",
+          "semantic_similarity": 0.5295230150222778,
+          "bm25_score": 6.5473127365112305,
+          "pagerank_score": 0.013427291815605692,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8654745757387122
+        },
+        {
+          "node_id": 9808,
+          "paper_id": "2940861961",
+          "title": "graph optimized convolutional networks",
+          "semantic_similarity": 0.5757318735122681,
+          "bm25_score": 5.528477668762207,
+          "pagerank_score": 0.04018183250006837,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.8555549254507933
+        },
+        {
+          "node_id": 77681,
+          "paper_id": "2948598318",
+          "title": "break the ceiling stronger multi scale deep graph convolutional networks",
+          "semantic_similarity": 0.5866003036499023,
+          "bm25_score": 5.187290668487549,
+          "pagerank_score": 0.042079538647683726,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8492506607947423
+        },
+        {
+          "node_id": 89039,
+          "paper_id": "2519887557",
+          "title": "semi supervised classification with graph convolutional networks",
+          "semantic_similarity": 0.5597792267799377,
+          "bm25_score": 5.537355422973633,
+          "pagerank_score": 0.15342489919190097,
+          "in_degree": 150,
+          "year": 2016,
+          "final_score": 0.8462787105299318
+        },
+        {
+          "node_id": 51575,
+          "paper_id": "2968752923",
+          "title": "semi supervised learning with adaptive neighborhood graph propagation network",
+          "semantic_similarity": 0.5194529891014099,
+          "bm25_score": 6.072647571563721,
+          "pagerank_score": 0.00837223603697042,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8407467884080886
+        },
+        {
+          "node_id": 84341,
+          "paper_id": "2952254971",
+          "title": "neural message passing for quantum chemistry",
+          "semantic_similarity": 0.3942244052886963,
+          "bm25_score": 7.880512237548828,
+          "pagerank_score": 0.028698667704622753,
+          "in_degree": 61,
+          "year": 2017,
+          "final_score": 0.8321509355895624
+        },
+        {
+          "node_id": 41651,
+          "paper_id": "2805411410",
+          "title": "lovasz convolutional networks",
+          "semantic_similarity": 0.5512707829475403,
+          "bm25_score": 5.297183036804199,
+          "pagerank_score": 0.024344490309030267,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.8311609686089458
+        },
+        {
+          "node_id": 92928,
+          "paper_id": "2406128552",
+          "title": "learning convolutional neural networks for graphs",
+          "semantic_similarity": 0.5617526769638062,
+          "bm25_score": 4.875735282897949,
+          "pagerank_score": 0.20036504916170444,
+          "in_degree": 37,
+          "year": 2016,
+          "final_score": 0.8221226206638141
+        }
+      ]
+    },
+    "q03": {
+      "query": "unsupervised dimensionality reduction latent semantic topics",
+      "category": "synonyms",
+      "A_semantic_only": [
+        {
+          "node_id": 142955,
+          "paper_id": "1545773936",
+          "title": "factorized topic models",
+          "semantic_similarity": 0.6427171230316162,
+          "bm25_score": 7.6818366050720215,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2013,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 73233,
+          "paper_id": "2407044469",
+          "title": "learning from hidden traits joint factor analysis and latent clustering",
+          "semantic_similarity": 0.636509895324707,
+          "bm25_score": 8.261401176452637,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9921064526793245
+        },
+        {
+          "node_id": 4631,
+          "paper_id": "2922572040",
+          "title": "gene expression based survival prediction for cancer patients a topic modeling approach",
+          "semantic_similarity": 0.6100792288780212,
+          "bm25_score": 7.3967413902282715,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9584953582962914
+        },
+        {
+          "node_id": 139833,
+          "paper_id": "2951313178",
+          "title": "stability of topic modeling via matrix factorization",
+          "semantic_similarity": 0.6048058271408081,
+          "bm25_score": 8.154382705688477,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2017,
+          "final_score": 0.951789329756805
+        },
+        {
+          "node_id": 111461,
+          "paper_id": "2510713142",
+          "title": "analysis of morphology in topic modeling",
+          "semantic_similarity": 0.5976491570472717,
+          "bm25_score": 8.306814193725586,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.9426884047208325
+        },
+        {
+          "node_id": 18406,
+          "paper_id": "2974495808",
+          "title": "multi view and multi source transfers in neural topic modeling",
+          "semantic_similarity": 0.5942133665084839,
+          "bm25_score": 8.578035354614258,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9383192118246764
+        },
+        {
+          "node_id": 87190,
+          "paper_id": "2972419743",
+          "title": "neural embedding allocation distributed representations of topic models",
+          "semantic_similarity": 0.5940346121788025,
+          "bm25_score": 8.340145111083984,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9380918952468513
+        },
+        {
+          "node_id": 74771,
+          "paper_id": "2762795444",
+          "title": "topic modeling based on keywords and context",
+          "semantic_similarity": 0.5787445902824402,
+          "bm25_score": 8.413259506225586,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9186480280211077
+        },
+        {
+          "node_id": 66626,
+          "paper_id": "2297694736",
+          "title": "modeling word relatedness in latent dirichlet allocation",
+          "semantic_similarity": 0.578209638595581,
+          "bm25_score": 7.948169231414795,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.9179677458317177
+        },
+        {
+          "node_id": 74643,
+          "paper_id": "2525755983",
+          "title": "topic browsing for research papers with hierarchical latent tree analysis",
+          "semantic_similarity": 0.5736420750617981,
+          "bm25_score": 8.684197425842285,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.9121593107949338
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 164650,
+          "paper_id": "2804408061",
+          "title": "nonlinear dimensionality reduction for discriminative analytics of multiple datasets",
+          "semantic_similarity": 0.5514730215072632,
+          "bm25_score": 7.990134239196777,
+          "pagerank_score": 3.528281820304707e-05,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.7572359229008263
+        },
+        {
+          "node_id": 73233,
+          "paper_id": "2407044469",
+          "title": "learning from hidden traits joint factor analysis and latent clustering",
+          "semantic_similarity": 0.636509895324707,
+          "bm25_score": 8.261401176452637,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.7512631685798731
+        },
+        {
+          "node_id": 139833,
+          "paper_id": "2951313178",
+          "title": "stability of topic modeling via matrix factorization",
+          "semantic_similarity": 0.6048058271408081,
+          "bm25_score": 8.154382705688477,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2017,
+          "final_score": 0.750134644735629
+        },
+        {
+          "node_id": 18406,
+          "paper_id": "2974495808",
+          "title": "multi view and multi source transfers in neural topic modeling",
+          "semantic_similarity": 0.5942133665084839,
+          "bm25_score": 8.578035354614258,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7387415447536475
+        },
+        {
+          "node_id": 142955,
+          "paper_id": "1545773936",
+          "title": "factorized topic models",
+          "semantic_similarity": 0.6427171230316162,
+          "bm25_score": 7.6818366050720215,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2013,
+          "final_score": 0.7334314675541047
+        },
+        {
+          "node_id": 43424,
+          "paper_id": "2951319811",
+          "title": "word network topic model a simple but general solution for short and imbalanced texts",
+          "semantic_similarity": 0.5669549703598022,
+          "bm25_score": 7.652431011199951,
+          "pagerank_score": 1.878883779798336e-05,
+          "in_degree": 3,
+          "year": 2014,
+          "final_score": 0.7321633835980849
+        },
+        {
+          "node_id": 162412,
+          "paper_id": "2951489508",
+          "title": "on the dimensionality of word embedding",
+          "semantic_similarity": 0.4686585068702698,
+          "bm25_score": 9.486042022705078,
+          "pagerank_score": 1.2977969924240023e-05,
+          "in_degree": 4,
+          "year": 2018,
+          "final_score": 0.7309582947524567
+        },
+        {
+          "node_id": 74643,
+          "paper_id": "2525755983",
+          "title": "topic browsing for research papers with hierarchical latent tree analysis",
+          "semantic_similarity": 0.5736420750617981,
+          "bm25_score": 8.684197425842285,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.7308865785720813
+        },
+        {
+          "node_id": 111461,
+          "paper_id": "2510713142",
+          "title": "analysis of morphology in topic modeling",
+          "semantic_similarity": 0.5976491570472717,
+          "bm25_score": 8.306814193725586,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.730700620014936
+        },
+        {
+          "node_id": 87190,
+          "paper_id": "2972419743",
+          "title": "neural embedding allocation distributed representations of topic models",
+          "semantic_similarity": 0.5940346121788025,
+          "bm25_score": 8.340145111083984,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7298619787968078
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 73233,
+          "paper_id": "2407044469",
+          "title": "learning from hidden traits joint factor analysis and latent clustering",
+          "semantic_similarity": 0.636509895324707,
+          "bm25_score": 8.261401176452637,
+          "pagerank_score": 0.07851264177580693,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9512459632218159
+        },
+        {
+          "node_id": 18406,
+          "paper_id": "2974495808",
+          "title": "multi view and multi source transfers in neural topic modeling",
+          "semantic_similarity": 0.5942133665084839,
+          "bm25_score": 8.578035354614258,
+          "pagerank_score": 0.04587843906567217,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9385682237484729
+        },
+        {
+          "node_id": 142955,
+          "paper_id": "1545773936",
+          "title": "factorized topic models",
+          "semantic_similarity": 0.6427171230316162,
+          "bm25_score": 7.6818366050720215,
+          "pagerank_score": 0.08330187467327209,
+          "in_degree": 0,
+          "year": 2013,
+          "final_score": 0.9334314675541047
+        },
+        {
+          "node_id": 74643,
+          "paper_id": "2525755983",
+          "title": "topic browsing for research papers with hierarchical latent tree analysis",
+          "semantic_similarity": 0.5736420750617981,
+          "bm25_score": 8.684197425842285,
+          "pagerank_score": 0.03000655149666548,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.9305898853318838
+        },
+        {
+          "node_id": 111461,
+          "paper_id": "2510713142",
+          "title": "analysis of morphology in topic modeling",
+          "semantic_similarity": 0.5976491570472717,
+          "bm25_score": 8.306814193725586,
+          "pagerank_score": 0.048529394905325346,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.9305436218984889
+        },
+        {
+          "node_id": 87190,
+          "paper_id": "2972419743",
+          "title": "neural embedding allocation distributed representations of topic models",
+          "semantic_similarity": 0.5940346121788025,
+          "bm25_score": 8.340145111083984,
+          "pagerank_score": 0.04574047383912718,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9296877826603475
+        },
+        {
+          "node_id": 139833,
+          "paper_id": "2951313178",
+          "title": "stability of topic modeling via matrix factorization",
+          "semantic_similarity": 0.6048058271408081,
+          "bm25_score": 8.154382705688477,
+          "pagerank_score": 0.054051131178926716,
+          "in_degree": 1,
+          "year": 2017,
+          "final_score": 0.9290461904765951
+        },
+        {
+          "node_id": 117294,
+          "paper_id": "2949698870",
+          "title": "topic representation finding more representative words in topic models",
+          "semantic_similarity": 0.5680229067802429,
+          "bm25_score": 8.721081733703613,
+          "pagerank_score": 0.02567094826408025,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9286898561462028
+        },
+        {
+          "node_id": 74771,
+          "paper_id": "2762795444",
+          "title": "topic modeling based on keywords and context",
+          "semantic_similarity": 0.5787445902824402,
+          "bm25_score": 8.413259506225586,
+          "pagerank_score": 0.03394334324771798,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9235490183318862
+        },
+        {
+          "node_id": 35111,
+          "paper_id": "2912607495",
+          "title": "microblog topic identification using linked open data",
+          "semantic_similarity": 0.5570789575576782,
+          "bm25_score": 8.419089317321777,
+          "pagerank_score": 0.017227063940984867,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9111688515570066
+        }
+      ]
+    },
+    "q04": {
+      "query": "Bayesian variational inference rope stochastic gradient",
+      "category": "rare_technical",
+      "A_semantic_only": [
+        {
+          "node_id": 15769,
+          "paper_id": "2995724309",
+          "title": "pseudo encoded stochastic variational inference",
+          "semantic_similarity": 0.6150362491607666,
+          "bm25_score": 7.981498718261719,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 110507,
+          "paper_id": "2914040218",
+          "title": "provable smoothness guarantees for black box variational inference",
+          "semantic_similarity": 0.5989660024642944,
+          "bm25_score": 7.705695629119873,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9752884850531883
+        },
+        {
+          "node_id": 142207,
+          "paper_id": "2897001865",
+          "title": "fixing variational bayes deterministic variational inference for bayesian neural networks",
+          "semantic_similarity": 0.5940402746200562,
+          "bm25_score": 8.49069881439209,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9677141024350583
+        },
+        {
+          "node_id": 138309,
+          "paper_id": "2934434822",
+          "title": "manifold optimisation assisted gaussian variational approximation",
+          "semantic_similarity": 0.5908427238464355,
+          "bm25_score": 7.735885143280029,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9627971695946396
+        },
+        {
+          "node_id": 121826,
+          "paper_id": "2202981647",
+          "title": "distributed bayesian learning with stochastic natural gradient expectation propagation and the posterior server",
+          "semantic_similarity": 0.5673884749412537,
+          "bm25_score": 8.235543251037598,
+          "pagerank_score": 6.7922073489648535e-06,
+          "in_degree": 1,
+          "year": 2015,
+          "final_score": 0.9267311381681351
+        },
+        {
+          "node_id": 99144,
+          "paper_id": "2990377910",
+          "title": "dbsn measuring uncertainty through bayesian learning of deep neural network structures",
+          "semantic_similarity": 0.5410835146903992,
+          "bm25_score": 8.282673835754395,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.886281515291034
+        },
+        {
+          "node_id": 25706,
+          "paper_id": "2806061475",
+          "title": "hamiltonian variational auto encoder",
+          "semantic_similarity": 0.5386275053024292,
+          "bm25_score": 8.018539428710938,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8825048643256415
+        },
+        {
+          "node_id": 38955,
+          "paper_id": "2789189665",
+          "title": "admm based networked stochastic variational inference",
+          "semantic_similarity": 0.5383848547935486,
+          "bm25_score": 8.0753173828125,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8821317361596395
+        },
+        {
+          "node_id": 66227,
+          "paper_id": "2988506774",
+          "title": "on batch bayesian optimization",
+          "semantic_similarity": 0.5133501291275024,
+          "bm25_score": 7.340986728668213,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8436353764477728
+        },
+        {
+          "node_id": 150952,
+          "paper_id": "1780353274",
+          "title": "update rules for parameter estimation in bayesian networks",
+          "semantic_similarity": 0.5124727487564087,
+          "bm25_score": 6.986427307128906,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2013,
+          "final_score": 0.842286212457709
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 142207,
+          "paper_id": "2897001865",
+          "title": "fixing variational bayes deterministic variational inference for bayesian neural networks",
+          "semantic_similarity": 0.5940402746200562,
+          "bm25_score": 8.49069881439209,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.7792238612773238
+        },
+        {
+          "node_id": 15769,
+          "paper_id": "2995724309",
+          "title": "pseudo encoded stochastic variational inference",
+          "semantic_similarity": 0.6150362491607666,
+          "bm25_score": 7.981498718261719,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7731371550560886
+        },
+        {
+          "node_id": 77367,
+          "paper_id": "2765393161",
+          "title": "stochastic gradient descent performs variational inference converges to limit cycles for deep networks",
+          "semantic_similarity": 0.5092872381210327,
+          "bm25_score": 7.780987739562988,
+          "pagerank_score": 2.6352391045119908e-05,
+          "in_degree": 6,
+          "year": 2017,
+          "final_score": 0.7714061509468132
+        },
+        {
+          "node_id": 121826,
+          "paper_id": "2202981647",
+          "title": "distributed bayesian learning with stochastic natural gradient expectation propagation and the posterior server",
+          "semantic_similarity": 0.5673884749412537,
+          "bm25_score": 8.235543251037598,
+          "pagerank_score": 6.7922073489648535e-06,
+          "in_degree": 1,
+          "year": 2015,
+          "final_score": 0.7628156427861478
+        },
+        {
+          "node_id": 110507,
+          "paper_id": "2914040218",
+          "title": "provable smoothness guarantees for black box variational inference",
+          "semantic_similarity": 0.5989660024642944,
+          "bm25_score": 7.705695629119873,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7508508717334565
+        },
+        {
+          "node_id": 138309,
+          "paper_id": "2934434822",
+          "title": "manifold optimisation assisted gaussian variational approximation",
+          "semantic_similarity": 0.5908427238464355,
+          "bm25_score": 7.735885143280029,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7464520256312521
+        },
+        {
+          "node_id": 167205,
+          "paper_id": "2765733029",
+          "title": "a bayesian perspective on generalization and stochastic gradient descent",
+          "semantic_similarity": 0.4856123924255371,
+          "bm25_score": 7.485045433044434,
+          "pagerank_score": 2.513596425392554e-05,
+          "in_degree": 8,
+          "year": 2017,
+          "final_score": 0.7406999732228313
+        },
+        {
+          "node_id": 99144,
+          "paper_id": "2990377910",
+          "title": "dbsn measuring uncertainty through bayesian learning of deep neural network structures",
+          "semantic_similarity": 0.5410835146903992,
+          "bm25_score": 8.282673835754395,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7341571447449716
+        },
+        {
+          "node_id": 38955,
+          "paper_id": "2789189665",
+          "title": "admm based networked stochastic variational inference",
+          "semantic_similarity": 0.5383848547935486,
+          "bm25_score": 8.0753173828125,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.7238947575986843
+        },
+        {
+          "node_id": 25706,
+          "paper_id": "2806061475",
+          "title": "hamiltonian variational auto encoder",
+          "semantic_similarity": 0.5386275053024292,
+          "bm25_score": 8.018539428710938,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.7217639658428752
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 142207,
+          "paper_id": "2897001865",
+          "title": "fixing variational bayes deterministic variational inference for bayesian neural networks",
+          "semantic_similarity": 0.5940402746200562,
+          "bm25_score": 8.49069881439209,
+          "pagerank_score": 0.09602742588654463,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9791724515796807
+        },
+        {
+          "node_id": 15769,
+          "paper_id": "2995724309",
+          "title": "pseudo encoded stochastic variational inference",
+          "semantic_similarity": 0.6150362491607666,
+          "bm25_score": 7.981498718261719,
+          "pagerank_score": 0.11462201002910524,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9731371550560886
+        },
+        {
+          "node_id": 110507,
+          "paper_id": "2914040218",
+          "title": "provable smoothness guarantees for black box variational inference",
+          "semantic_similarity": 0.5989660024642944,
+          "bm25_score": 7.705695629119873,
+          "pagerank_score": 0.10038972649621,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9508123651528774
+        },
+        {
+          "node_id": 121826,
+          "paper_id": "2202981647",
+          "title": "distributed bayesian learning with stochastic natural gradient expectation propagation and the posterior server",
+          "semantic_similarity": 0.5673884749412537,
+          "bm25_score": 8.235543251037598,
+          "pagerank_score": 0.07242389508985538,
+          "in_degree": 1,
+          "year": 2015,
+          "final_score": 0.9503180146023931
+        },
+        {
+          "node_id": 138309,
+          "paper_id": "2934434822",
+          "title": "manifold optimisation assisted gaussian variational approximation",
+          "semantic_similarity": 0.5908427238464355,
+          "bm25_score": 7.735885143280029,
+          "pagerank_score": 0.09319553851125308,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9463919218943035
+        },
+        {
+          "node_id": 99144,
+          "paper_id": "2990377910",
+          "title": "dbsn measuring uncertainty through bayesian learning of deep neural network structures",
+          "semantic_similarity": 0.5410835146903992,
+          "bm25_score": 8.282673835754395,
+          "pagerank_score": 0.049127587148576415,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.933911078078821
+        },
+        {
+          "node_id": 38955,
+          "paper_id": "2789189665",
+          "title": "admm based networked stochastic variational inference",
+          "semantic_similarity": 0.5383848547935486,
+          "bm25_score": 8.0753173828125,
+          "pagerank_score": 0.04673753058080794,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9236342057286171
+        },
+        {
+          "node_id": 25706,
+          "paper_id": "2806061475",
+          "title": "hamiltonian variational auto encoder",
+          "semantic_similarity": 0.5386275053024292,
+          "bm25_score": 8.018539428710938,
+          "pagerank_score": 0.04695242821729855,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9215047463475445
+        },
+        {
+          "node_id": 134887,
+          "paper_id": "2997833546",
+          "title": "bayesian task embedding for few shot bayesian optimization",
+          "semantic_similarity": 0.5023989677429199,
+          "bm25_score": 8.014213562011719,
+          "pagerank_score": 0.014867595125900591,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.895926437186606
+        },
+        {
+          "node_id": 77367,
+          "paper_id": "2765393161",
+          "title": "stochastic gradient descent performs variational inference converges to limit cycles for deep networks",
+          "semantic_similarity": 0.5092872381210327,
+          "bm25_score": 7.780987739562988,
+          "pagerank_score": 0.02161917909075641,
+          "in_degree": 6,
+          "year": 2017,
+          "final_score": 0.8913593483848448
+        }
+      ]
+    },
+    "q05": {
+      "query": "heteroscedastic Gaussian process kernel spectral mixture",
+      "category": "rare_technical",
+      "A_semantic_only": [
+        {
+          "node_id": 20416,
+          "paper_id": "2792172914",
+          "title": "asymmetric kernel in gaussian processes for learning target variance",
+          "semantic_similarity": 0.5791715383529663,
+          "bm25_score": 6.832499027252197,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 164160,
+          "paper_id": "1933486966",
+          "title": "gaussian process random fields",
+          "semantic_similarity": 0.5211994647979736,
+          "bm25_score": 5.798980236053467,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.918073565955208
+        },
+        {
+          "node_id": 1245,
+          "paper_id": "2994942502",
+          "title": "learning mixtures of linear regressions in subexponential time via fourier moments",
+          "semantic_similarity": 0.5191948413848877,
+          "bm25_score": 8.037630081176758,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.91524062178458
+        },
+        {
+          "node_id": 123922,
+          "paper_id": "2951439068",
+          "title": "learning mixtures of spherical gaussians moment methods and spectral decompositions",
+          "semantic_similarity": 0.5023776292800903,
+          "bm25_score": 9.374223709106445,
+          "pagerank_score": 2.2725233253866177e-05,
+          "in_degree": 6,
+          "year": 2012,
+          "final_score": 0.8914744506985313
+        },
+        {
+          "node_id": 25616,
+          "paper_id": "2770814335",
+          "title": "sliced wasserstein distance for learning gaussian mixture models",
+          "semantic_similarity": 0.4720374643802643,
+          "bm25_score": 8.024418830871582,
+          "pagerank_score": 1.878883779798336e-05,
+          "in_degree": 3,
+          "year": 2017,
+          "final_score": 0.8485975728132543
+        },
+        {
+          "node_id": 46524,
+          "paper_id": "1614925393",
+          "title": "mixture gaussian signal estimation with l_infty error metric",
+          "semantic_similarity": 0.4716097414493561,
+          "bm25_score": 7.944443225860596,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2013,
+          "final_score": 0.8479931125561057
+        },
+        {
+          "node_id": 40179,
+          "paper_id": "2622317226",
+          "title": "multiple kernel learning and automatic subspace relevance determination for high dimensional neuroimaging data",
+          "semantic_similarity": 0.4642394185066223,
+          "bm25_score": 7.041471004486084,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.8375773340712477
+        },
+        {
+          "node_id": 32078,
+          "paper_id": "2472357683",
+          "title": "guaranteed bounds on information theoretic measures of univariate mixtures using piecewise log sum exp inequalities",
+          "semantic_similarity": 0.452856183052063,
+          "bm25_score": 9.436441421508789,
+          "pagerank_score": 7.54199675202851e-06,
+          "in_degree": 1,
+          "year": 2016,
+          "final_score": 0.8214904868792177
+        },
+        {
+          "node_id": 149869,
+          "paper_id": "2255564186",
+          "title": "the distortion rate function of cyclostationary gaussian processes",
+          "semantic_similarity": 0.451876163482666,
+          "bm25_score": 6.037294864654541,
+          "pagerank_score": 1.361529309644137e-05,
+          "in_degree": 1,
+          "year": 2015,
+          "final_score": 0.8201055181573615
+        },
+        {
+          "node_id": 146893,
+          "paper_id": "2990819267",
+          "title": "robustly clustering a mixture of gaussians",
+          "semantic_similarity": 0.45087796449661255,
+          "bm25_score": 8.633905410766602,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8186948581899047
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 123922,
+          "paper_id": "2951439068",
+          "title": "learning mixtures of spherical gaussians moment methods and spectral decompositions",
+          "semantic_similarity": 0.5023776292800903,
+          "bm25_score": 9.374223709106445,
+          "pagerank_score": 2.2725233253866177e-05,
+          "in_degree": 6,
+          "year": 2012,
+          "final_score": 0.8116783310904947
+        },
+        {
+          "node_id": 145194,
+          "paper_id": "2951177125",
+          "title": "polynomial learning of distribution families",
+          "semantic_similarity": 0.4059954881668091,
+          "bm25_score": 9.187304496765137,
+          "pagerank_score": 2.8656323386435643e-05,
+          "in_degree": 6,
+          "year": 2010,
+          "final_score": 0.7534497828871132
+        },
+        {
+          "node_id": 32078,
+          "paper_id": "2472357683",
+          "title": "guaranteed bounds on information theoretic measures of univariate mixtures using piecewise log sum exp inequalities",
+          "semantic_similarity": 0.452856183052063,
+          "bm25_score": 9.436441421508789,
+          "pagerank_score": 7.54199675202851e-06,
+          "in_degree": 1,
+          "year": 2016,
+          "final_score": 0.7349401155621921
+        },
+        {
+          "node_id": 25616,
+          "paper_id": "2770814335",
+          "title": "sliced wasserstein distance for learning gaussian mixture models",
+          "semantic_similarity": 0.4720374643802643,
+          "bm25_score": 8.024418830871582,
+          "pagerank_score": 1.878883779798336e-05,
+          "in_degree": 3,
+          "year": 2017,
+          "final_score": 0.7341184911394485
+        },
+        {
+          "node_id": 1245,
+          "paper_id": "2994942502",
+          "title": "learning mixtures of linear regressions in subexponential time via fourier moments",
+          "semantic_similarity": 0.5191948413848877,
+          "bm25_score": 8.037630081176758,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7099760132528458
+        },
+        {
+          "node_id": 20416,
+          "paper_id": "2792172914",
+          "title": "asymmetric kernel in gaussian processes for learning target variance",
+          "semantic_similarity": 0.5791715383529663,
+          "bm25_score": 6.832499027252197,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.703419117728801
+        },
+        {
+          "node_id": 131398,
+          "paper_id": "2741292535",
+          "title": "random fourier features for kernel ridge regression approximation bounds and statistical guarantees",
+          "semantic_similarity": 0.4211495816707611,
+          "bm25_score": 8.487326622009277,
+          "pagerank_score": 1.0916049065814967e-05,
+          "in_degree": 2,
+          "year": 2018,
+          "final_score": 0.6955145257044634
+        },
+        {
+          "node_id": 146893,
+          "paper_id": "2990819267",
+          "title": "robustly clustering a mixture of gaussians",
+          "semantic_similarity": 0.45087796449661255,
+          "bm25_score": 8.633905410766602,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.6886464224835992
+        },
+        {
+          "node_id": 46524,
+          "paper_id": "1614925393",
+          "title": "mixture gaussian signal estimation with l_infty error metric",
+          "semantic_similarity": 0.4716097414493561,
+          "bm25_score": 7.944443225860596,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2013,
+          "final_score": 0.6762583100575479
+        },
+        {
+          "node_id": 130153,
+          "paper_id": "2786102674",
+          "title": "near optimal coresets of kernel density estimates",
+          "semantic_similarity": 0.38499289751052856,
+          "bm25_score": 8.708813667297363,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.6760481606745102
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 123922,
+          "paper_id": "2951439068",
+          "title": "learning mixtures of spherical gaussians moment methods and spectral decompositions",
+          "semantic_similarity": 0.5023776292800903,
+          "bm25_score": 9.374223709106445,
+          "pagerank_score": 0.04567486778336456,
+          "in_degree": 6,
+          "year": 2012,
+          "final_score": 0.9487061358554887
+        },
+        {
+          "node_id": 32078,
+          "paper_id": "2472357683",
+          "title": "guaranteed bounds on information theoretic measures of univariate mixtures using piecewise log sum exp inequalities",
+          "semantic_similarity": 0.452856183052063,
+          "bm25_score": 9.436441421508789,
+          "pagerank_score": 0.009565010647730753,
+          "in_degree": 1,
+          "year": 2016,
+          "final_score": 0.9190666704844622
+        },
+        {
+          "node_id": 1245,
+          "paper_id": "2994942502",
+          "title": "learning mixtures of linear regressions in subexponential time via fourier moments",
+          "semantic_similarity": 0.5191948413848877,
+          "bm25_score": 8.037630081176758,
+          "pagerank_score": 0.04469261564363668,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.909819999123517
+        },
+        {
+          "node_id": 20416,
+          "paper_id": "2792172914",
+          "title": "asymmetric kernel in gaussian processes for learning target variance",
+          "semantic_similarity": 0.5791715383529663,
+          "bm25_score": 6.832499027252197,
+          "pagerank_score": 0.07645148554564284,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9034191177288009
+        },
+        {
+          "node_id": 146893,
+          "paper_id": "2990819267",
+          "title": "robustly clustering a mixture of gaussians",
+          "semantic_similarity": 0.45087796449661255,
+          "bm25_score": 8.633905410766602,
+          "pagerank_score": 0.008517520872653828,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8880086669126518
+        },
+        {
+          "node_id": 145194,
+          "paper_id": "2951177125",
+          "title": "polynomial learning of distribution families",
+          "semantic_similarity": 0.4059954881668091,
+          "bm25_score": 9.187304496765137,
+          "pagerank_score": 0.023031765179467114,
+          "in_degree": 6,
+          "year": 2010,
+          "final_score": 0.8802807979618233
+        },
+        {
+          "node_id": 25616,
+          "paper_id": "2770814335",
+          "title": "sliced wasserstein distance for learning gaussian mixture models",
+          "semantic_similarity": 0.4720374643802643,
+          "bm25_score": 8.024418830871582,
+          "pagerank_score": 0.01972189041914781,
+          "in_degree": 3,
+          "year": 2017,
+          "final_score": 0.8791028754249182
+        },
+        {
+          "node_id": 46524,
+          "paper_id": "1614925393",
+          "title": "mixture gaussian signal estimation with l_infty error metric",
+          "semantic_similarity": 0.4716097414493561,
+          "bm25_score": 7.944443225860596,
+          "pagerank_score": 0.019495418512280538,
+          "in_degree": 0,
+          "year": 2013,
+          "final_score": 0.875861196404581
+        },
+        {
+          "node_id": 142863,
+          "paper_id": "3003642205",
+          "title": "em algorithm is sample optimal for learning mixtures of well separated gaussians",
+          "semantic_similarity": 0.44871705770492554,
+          "bm25_score": 8.303801536560059,
+          "pagerank_score": 0.007373278309547967,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.874348894169875
+        },
+        {
+          "node_id": 165065,
+          "paper_id": "2952349195",
+          "title": "spectral angle based unary energy functions for spatial spectral hyperspectral classification using markov random fields",
+          "semantic_similarity": 0.4422246217727661,
+          "bm25_score": 8.293952941894531,
+          "pagerank_score": 0.003935405795461219,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.8696723326297917
+        }
+      ]
+    },
+    "q06": {
+      "query": "polyharmonic spline radial basis function manifold denoising",
+      "category": "rare_technical",
+      "A_semantic_only": [
+        {
+          "node_id": 34752,
+          "paper_id": "2557921671",
+          "title": "graph based manifold frequency analysis for denoising",
+          "semantic_similarity": 0.4984353184700012,
+          "bm25_score": 10.769637107849121,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 82936,
+          "paper_id": "2950580496",
+          "title": "an algorithm for improving non local means operators via low rank approximation",
+          "semantic_similarity": 0.4646444320678711,
+          "bm25_score": 8.345830917358398,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.9496790973646981
+        },
+        {
+          "node_id": 128498,
+          "paper_id": "2147895461",
+          "title": "edge enhancing filters with negative weights",
+          "semantic_similarity": 0.44785362482070923,
+          "bm25_score": 8.059070587158203,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.9246744684065396
+        },
+        {
+          "node_id": 16395,
+          "paper_id": "2791774584",
+          "title": "poisson image denoising using best linear prediction a post processing framework",
+          "semantic_similarity": 0.4260960519313812,
+          "bm25_score": 10.129122734069824,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8922734033999897
+        },
+        {
+          "node_id": 154931,
+          "paper_id": "1817161696",
+          "title": "sparsity based methods for overparameterized variational problems",
+          "semantic_similarity": 0.41619542241096497,
+          "bm25_score": 7.10587215423584,
+          "pagerank_score": 1.204073317041045e-05,
+          "in_degree": 2,
+          "year": 2014,
+          "final_score": 0.8775295281374085
+        },
+        {
+          "node_id": 87091,
+          "paper_id": "2952986348",
+          "title": "topolines topological smoothing for line charts",
+          "semantic_similarity": 0.4150601923465729,
+          "bm25_score": 0.0,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8758389598327149
+        },
+        {
+          "node_id": 102223,
+          "paper_id": "2595938461",
+          "title": "exact dimensionality reduction for partial line spectra estimation problems",
+          "semantic_similarity": 0.3980274200439453,
+          "bm25_score": 0.0,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.8504739999897035
+        },
+        {
+          "node_id": 152220,
+          "paper_id": "1657804176",
+          "title": "two hierarchies of spline interpolations practical algorithms for multivariate higher order splines",
+          "semantic_similarity": 0.39669936895370483,
+          "bm25_score": 14.734996795654297,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2009,
+          "final_score": 0.8484962853831259
+        },
+        {
+          "node_id": 111432,
+          "paper_id": "2416911782",
+          "title": "simultaneous inpainting and denoising by directional global three part decomposition connecting variational and fourier domain based image processing",
+          "semantic_similarity": 0.39543765783309937,
+          "bm25_score": 7.690613269805908,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.8466173633063774
+        },
+        {
+          "node_id": 31268,
+          "paper_id": "2950253444",
+          "title": "on the optimality of shape and data representation in the spectral domain",
+          "semantic_similarity": 0.3943188786506653,
+          "bm25_score": 5.663332939147949,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.8449512934187843
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 152220,
+          "paper_id": "1657804176",
+          "title": "two hierarchies of spline interpolations practical algorithms for multivariate higher order splines",
+          "semantic_similarity": 0.39669936895370483,
+          "bm25_score": 14.734996795654297,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2009,
+          "final_score": 0.7318233284224067
+        },
+        {
+          "node_id": 34752,
+          "paper_id": "2557921671",
+          "title": "graph based manifold frequency analysis for denoising",
+          "semantic_similarity": 0.4984353184700012,
+          "bm25_score": 10.769637107849121,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.7058109132985269
+        },
+        {
+          "node_id": 16395,
+          "paper_id": "2791774584",
+          "title": "poisson image denoising using best linear prediction a post processing framework",
+          "semantic_similarity": 0.4260960519313812,
+          "bm25_score": 10.129122734069824,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.6421198233779584
+        },
+        {
+          "node_id": 82936,
+          "paper_id": "2950580496",
+          "title": "an algorithm for improving non local means operators via low rank approximation",
+          "semantic_similarity": 0.4646444320678711,
+          "bm25_score": 8.345830917358398,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.6255939009942639
+        },
+        {
+          "node_id": 128498,
+          "paper_id": "2147895461",
+          "title": "edge enhancing filters with negative weights",
+          "semantic_similarity": 0.44785362482070923,
+          "bm25_score": 8.059070587158203,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.6075304072134364
+        },
+        {
+          "node_id": 145347,
+          "paper_id": "2953201401",
+          "title": "poisson noise reduction with non local pca",
+          "semantic_similarity": 0.36620980501174927,
+          "bm25_score": 8.2467622756958,
+          "pagerank_score": 2.953567441145626e-05,
+          "in_degree": 3,
+          "year": 2012,
+          "final_score": 0.5991565485955589
+        },
+        {
+          "node_id": 147259,
+          "paper_id": "2351836912",
+          "title": "decoding stacked denoising autoencoders",
+          "semantic_similarity": 0.3205585479736328,
+          "bm25_score": 10.950536727905273,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.5909066281548045
+        },
+        {
+          "node_id": 119080,
+          "paper_id": "1595132914",
+          "title": "principal manifolds and nonlinear dimension reduction via local tangent space alignment",
+          "semantic_similarity": 0.36225271224975586,
+          "bm25_score": 9.53307056427002,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2002,
+          "final_score": 0.5851782485506727
+        },
+        {
+          "node_id": 154931,
+          "paper_id": "1817161696",
+          "title": "sparsity based methods for overparameterized variational problems",
+          "semantic_similarity": 0.41619542241096497,
+          "bm25_score": 7.10587215423584,
+          "pagerank_score": 1.204073317041045e-05,
+          "in_degree": 2,
+          "year": 2014,
+          "final_score": 0.5836965682292745
+        },
+        {
+          "node_id": 98161,
+          "paper_id": "2201757453",
+          "title": "fast and accurate poisson denoising with optimized nonlinear diffusion",
+          "semantic_similarity": 0.39190351963043213,
+          "bm25_score": 8.586073875427246,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.5825542609434448
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 152220,
+          "paper_id": "1657804176",
+          "title": "two hierarchies of spline interpolations practical algorithms for multivariate higher order splines",
+          "semantic_similarity": 0.39669936895370483,
+          "bm25_score": 14.734996795654297,
+          "pagerank_score": 0.03598866476794695,
+          "in_degree": 0,
+          "year": 2009,
+          "final_score": 0.9313908207807939
+        },
+        {
+          "node_id": 34752,
+          "paper_id": "2557921671",
+          "title": "graph based manifold frequency analysis for denoising",
+          "semantic_similarity": 0.4984353184700012,
+          "bm25_score": 10.769637107849121,
+          "pagerank_score": 0.1596629300023376,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.9058109132985268
+        },
+        {
+          "node_id": 16395,
+          "paper_id": "2791774584",
+          "title": "poisson image denoising using best linear prediction a post processing framework",
+          "semantic_similarity": 0.4260960519313812,
+          "bm25_score": 10.129122734069824,
+          "pagerank_score": 0.07172439309497038,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8418875148946467
+        },
+        {
+          "node_id": 82936,
+          "paper_id": "2950580496",
+          "title": "an algorithm for improving non local means operators via low rank approximation",
+          "semantic_similarity": 0.4646444320678711,
+          "bm25_score": 8.345830917358398,
+          "pagerank_score": 0.11858532379590635,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.8255075562297062
+        },
+        {
+          "node_id": 128498,
+          "paper_id": "2147895461",
+          "title": "edge enhancing filters with negative weights",
+          "semantic_similarity": 0.44785362482070923,
+          "bm25_score": 8.059070587158203,
+          "pagerank_score": 0.09817368405475063,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.8073892262345266
+        },
+        {
+          "node_id": 98161,
+          "paper_id": "2201757453",
+          "title": "fast and accurate poisson denoising with optimized nonlinear diffusion",
+          "semantic_similarity": 0.39190351963043213,
+          "bm25_score": 8.586073875427246,
+          "pagerank_score": 0.030158605020719365,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.7820704473776509
+        },
+        {
+          "node_id": 154931,
+          "paper_id": "1817161696",
+          "title": "sparsity based methods for overparameterized variational problems",
+          "semantic_similarity": 0.41619542241096497,
+          "bm25_score": 7.10587215423584,
+          "pagerank_score": 0.05968879750809667,
+          "in_degree": 2,
+          "year": 2014,
+          "final_score": 0.7633882534114949
+        },
+        {
+          "node_id": 111432,
+          "paper_id": "2416911782",
+          "title": "simultaneous inpainting and denoising by directional global three part decomposition connecting variational and fourier domain based image processing",
+          "semantic_similarity": 0.39543765783309937,
+          "bm25_score": 7.690613269805908,
+          "pagerank_score": 0.034454806527806504,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.7632076008969007
+        },
+        {
+          "node_id": 145347,
+          "paper_id": "2953201401",
+          "title": "poisson noise reduction with non local pca",
+          "semantic_similarity": 0.36620980501174927,
+          "bm25_score": 8.2467622756958,
+          "pagerank_score": 0.06096576023196831,
+          "in_degree": 3,
+          "year": 2012,
+          "final_score": 0.7569968936957606
+        },
+        {
+          "node_id": 129789,
+          "paper_id": "2079557531",
+          "title": "imaging with kantorovich rubinstein discrepancy",
+          "semantic_similarity": 0.37082695960998535,
+          "bm25_score": 8.028419494628906,
+          "pagerank_score": 0.004537107413145204,
+          "in_degree": 1,
+          "year": 2014,
+          "final_score": 0.7541505055807403
+        }
+      ]
+    },
+    "q07": {
+      "query": "attention",
+      "category": "ambiguous",
+      "A_semantic_only": [
+        {
+          "node_id": 12011,
+          "paper_id": "2549531315",
+          "title": "memory augmented attention modelling for videos",
+          "semantic_similarity": 0.5728302001953125,
+          "bm25_score": 6.030971527099609,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 45058,
+          "paper_id": "2997101510",
+          "title": "is attention all what you need an empirical investigation on convolution based active memory and self attention",
+          "semantic_similarity": 0.5247329473495483,
+          "bm25_score": 5.410296440124512,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9314927522125318
+        },
+        {
+          "node_id": 169124,
+          "paper_id": "2954367631",
+          "title": "murel multimodal relational reasoning for visual question answering",
+          "semantic_similarity": 0.5219129323959351,
+          "bm25_score": 4.098060131072998,
+          "pagerank_score": 1.2160343141561771e-05,
+          "in_degree": 4,
+          "year": 2019,
+          "final_score": 0.9274760682698736
+        },
+        {
+          "node_id": 59523,
+          "paper_id": "2964515501",
+          "title": "attentionboost learning what to attend by boosting fully convolutional networks",
+          "semantic_similarity": 0.5192411541938782,
+          "bm25_score": 5.540603160858154,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9236705251152901
+        },
+        {
+          "node_id": 146812,
+          "paper_id": "2973642807",
+          "title": "adaptively aligned image captioning via adaptive attention time",
+          "semantic_similarity": 0.5126284956932068,
+          "bm25_score": 5.956975936889648,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9142517951954731
+        },
+        {
+          "node_id": 86679,
+          "paper_id": "2904758475",
+          "title": "rethink and redesign meta learning",
+          "semantic_similarity": 0.5119926929473877,
+          "bm25_score": 4.725715160369873,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9133461905366903
+        },
+        {
+          "node_id": 103691,
+          "paper_id": "2797147191",
+          "title": "discovery and usage of joint attention in images",
+          "semantic_similarity": 0.5113914608955383,
+          "bm25_score": 6.126091957092285,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9124898265924564
+        },
+        {
+          "node_id": 159263,
+          "paper_id": "2750938222",
+          "title": "focusing attention towards accurate text recognition in natural images",
+          "semantic_similarity": 0.5085885524749756,
+          "bm25_score": 6.238968372344971,
+          "pagerank_score": 1.4791710904374484e-05,
+          "in_degree": 6,
+          "year": 2017,
+          "final_score": 0.9084975083137216
+        },
+        {
+          "node_id": 88124,
+          "paper_id": "2945563815",
+          "title": "vision to language tasks based on attributes and attention mechanism",
+          "semantic_similarity": 0.5077141523361206,
+          "bm25_score": 6.087685585021973,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.907252057826767
+        },
+        {
+          "node_id": 97187,
+          "paper_id": "2884943465",
+          "title": "visual attention driven by convolutional features",
+          "semantic_similarity": 0.5069495439529419,
+          "bm25_score": 5.885289192199707,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9061629890573973
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 12011,
+          "paper_id": "2549531315",
+          "title": "memory augmented attention modelling for videos",
+          "semantic_similarity": 0.5728302001953125,
+          "bm25_score": 6.030971527099609,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.7676355799301062
+        },
+        {
+          "node_id": 159263,
+          "paper_id": "2750938222",
+          "title": "focusing attention towards accurate text recognition in natural images",
+          "semantic_similarity": 0.5085885524749756,
+          "bm25_score": 6.238968372344971,
+          "pagerank_score": 1.4791710904374484e-05,
+          "in_degree": 6,
+          "year": 2017,
+          "final_score": 0.7624492000688573
+        },
+        {
+          "node_id": 142995,
+          "paper_id": "1724369340",
+          "title": "attention for fine grained categorization",
+          "semantic_similarity": 0.44206029176712036,
+          "bm25_score": 5.929693222045898,
+          "pagerank_score": 0.0001208431769724751,
+          "in_degree": 3,
+          "year": 2014,
+          "final_score": 0.7546831969361426
+        },
+        {
+          "node_id": 73647,
+          "paper_id": "2899742573",
+          "title": "an initial attempt of combining visual selective attention with deep reinforcement learning",
+          "semantic_similarity": 0.4977567195892334,
+          "bm25_score": 6.445417404174805,
+          "pagerank_score": 6.042417945901195e-06,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.7445718234541028
+        },
+        {
+          "node_id": 132850,
+          "paper_id": "2795295152",
+          "title": "pay more attention neural architectures for question answering",
+          "semantic_similarity": 0.4894373416900635,
+          "bm25_score": 6.498709201812744,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.7388188862414848
+        },
+        {
+          "node_id": 37364,
+          "paper_id": "2312383716",
+          "title": "neural attention models for sequence classification analysis and application to key term extraction and dialogue act detection",
+          "semantic_similarity": 0.4736102223396301,
+          "bm25_score": 6.123172760009766,
+          "pagerank_score": 1.6623509020838622e-05,
+          "in_degree": 5,
+          "year": 2016,
+          "final_score": 0.7367748930880907
+        },
+        {
+          "node_id": 157337,
+          "paper_id": "2977313660",
+          "title": "interrogating the explanatory power of attention in neural machine translation",
+          "semantic_similarity": 0.47383177280426025,
+          "bm25_score": 6.645477294921875,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7365462842978026
+        },
+        {
+          "node_id": 103691,
+          "paper_id": "2797147191",
+          "title": "discovery and usage of joint attention in images",
+          "semantic_similarity": 0.5113914608955383,
+          "bm25_score": 6.126091957092285,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.7332657474755395
+        },
+        {
+          "node_id": 167085,
+          "paper_id": "2558401060",
+          "title": "watch what you just said image captioning with text conditional attention",
+          "semantic_similarity": 0.4593033492565155,
+          "bm25_score": 6.523533344268799,
+          "pagerank_score": 8.279290512662254e-06,
+          "in_degree": 1,
+          "year": 2016,
+          "final_score": 0.7317110023925274
+        },
+        {
+          "node_id": 88124,
+          "paper_id": "2945563815",
+          "title": "vision to language tasks based on attributes and attention mechanism",
+          "semantic_similarity": 0.5077141523361206,
+          "bm25_score": 6.087685585021973,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7288859878334972
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 12011,
+          "paper_id": "2549531315",
+          "title": "memory augmented attention modelling for videos",
+          "semantic_similarity": 0.5728302001953125,
+          "bm25_score": 6.030971527099609,
+          "pagerank_score": 0.06638865242219642,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.967379531333144
+        },
+        {
+          "node_id": 73647,
+          "paper_id": "2899742573",
+          "title": "an initial attempt of combining visual selective attention with deep reinforcement learning",
+          "semantic_similarity": 0.4977567195892334,
+          "bm25_score": 6.445417404174805,
+          "pagerank_score": 0.0060660435742365595,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.9403938265355654
+        },
+        {
+          "node_id": 159263,
+          "paper_id": "2750938222",
+          "title": "focusing attention towards accurate text recognition in natural images",
+          "semantic_similarity": 0.5085885524749756,
+          "bm25_score": 6.238968372344971,
+          "pagerank_score": 0.01476957581020941,
+          "in_degree": 6,
+          "year": 2017,
+          "final_score": 0.936721756231564
+        },
+        {
+          "node_id": 103691,
+          "paper_id": "2797147191",
+          "title": "discovery and usage of joint attention in images",
+          "semantic_similarity": 0.5113914608955383,
+          "bm25_score": 6.126091957092285,
+          "pagerank_score": 0.017021800504991465,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.9326145931401328
+        },
+        {
+          "node_id": 88124,
+          "paper_id": "2945563815",
+          "title": "vision to language tasks based on attributes and attention mechanism",
+          "semantic_similarity": 0.5077141523361206,
+          "bm25_score": 6.087685585021973,
+          "pagerank_score": 0.01406698285583411,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9281794838235511
+        },
+        {
+          "node_id": 146812,
+          "paper_id": "2973642807",
+          "title": "adaptively aligned image captioning via adaptive attention time",
+          "semantic_similarity": 0.5126284956932068,
+          "bm25_score": 5.956975936889648,
+          "pagerank_score": 0.018015775568052474,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9245170535018097
+        },
+        {
+          "node_id": 97187,
+          "paper_id": "2884943465",
+          "title": "visual attention driven by convolutional features",
+          "semantic_similarity": 0.5069495439529419,
+          "bm25_score": 5.885289192199707,
+          "pagerank_score": 0.01345256124631259,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.917016746425168
+        },
+        {
+          "node_id": 50302,
+          "paper_id": "2985380913",
+          "title": "towards visually explaining variational autoencoders",
+          "semantic_similarity": 0.49355536699295044,
+          "bm25_score": 6.030971527099609,
+          "pagerank_score": 0.0026901492713393336,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9156371100593222
+        },
+        {
+          "node_id": 9820,
+          "paper_id": "2945767825",
+          "title": "are sixteen heads really better than one",
+          "semantic_similarity": 0.4964962303638458,
+          "bm25_score": 5.920654773712158,
+          "pagerank_score": 0.00505319859815416,
+          "in_degree": 2,
+          "year": 2019,
+          "final_score": 0.9118949916005928
+        },
+        {
+          "node_id": 59523,
+          "paper_id": "2964515501",
+          "title": "attentionboost learning what to attend by boosting fully convolutional networks",
+          "semantic_similarity": 0.5192411541938782,
+          "bm25_score": 5.540603160858154,
+          "pagerank_score": 0.02332909287898294,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9069012398181295
+        }
+      ]
+    },
+    "q08": {
+      "query": "transformer",
+      "category": "ambiguous",
+      "A_semantic_only": [
+        {
+          "node_id": 22355,
+          "paper_id": "2981757109",
+          "title": "depth adaptive transformer",
+          "semantic_similarity": 0.5039458274841309,
+          "bm25_score": 9.658560752868652,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 35138,
+          "paper_id": "2921311659",
+          "title": "neutron an implementation of the transformer translation model and its variants",
+          "semantic_similarity": 0.48382100462913513,
+          "bm25_score": 9.710789680480957,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.969222420796708
+        },
+        {
+          "node_id": 88652,
+          "paper_id": "3006439205",
+          "title": "glu variants improve transformer",
+          "semantic_similarity": 0.46679210662841797,
+          "bm25_score": 8.80254077911377,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.9431795452525016
+        },
+        {
+          "node_id": 122418,
+          "paper_id": "2949417870",
+          "title": "star transformer",
+          "semantic_similarity": 0.4535641670227051,
+          "bm25_score": 9.12807559967041,
+          "pagerank_score": 8.4417440357049e-06,
+          "in_degree": 3,
+          "year": 2019,
+          "final_score": 0.9229496052503152
+        },
+        {
+          "node_id": 55399,
+          "paper_id": "2951005624",
+          "title": "spatial transformer networks",
+          "semantic_similarity": 0.4232911765575409,
+          "bm25_score": 8.72899055480957,
+          "pagerank_score": 0.00039896055277014293,
+          "in_degree": 112,
+          "year": 2015,
+          "final_score": 0.8766520865851605
+        },
+        {
+          "node_id": 162640,
+          "paper_id": "2982295345",
+          "title": "an augmented transformer architecture for natural language generation tasks",
+          "semantic_similarity": 0.3941207230091095,
+          "bm25_score": 9.970035552978516,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8320407152974906
+        },
+        {
+          "node_id": 15784,
+          "paper_id": "2998108143",
+          "title": "axial attention in multidimensional transformers",
+          "semantic_similarity": 0.36255401372909546,
+          "bm25_score": 9.195176124572754,
+          "pagerank_score": 5.792488144879977e-06,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.7837646682458888
+        },
+        {
+          "node_id": 98627,
+          "paper_id": "2913651928",
+          "title": "equivariant transformer networks",
+          "semantic_similarity": 0.3494855761528015,
+          "bm25_score": 7.717912673950195,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7637786601470488
+        },
+        {
+          "node_id": 105659,
+          "paper_id": "2981991061",
+          "title": "improving transformer based speech recognition using unsupervised pre training",
+          "semantic_similarity": 0.3487047851085663,
+          "bm25_score": 8.130422592163086,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7625845697255668
+        },
+        {
+          "node_id": 23046,
+          "paper_id": "2793348910",
+          "title": "tensor2tensor for neural machine translation",
+          "semantic_similarity": 0.34370946884155273,
+          "bm25_score": 7.777543067932129,
+          "pagerank_score": 7.54199675202851e-06,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.7549450618818823
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 55399,
+          "paper_id": "2951005624",
+          "title": "spatial transformer networks",
+          "semantic_similarity": 0.4232911765575409,
+          "bm25_score": 8.72899055480957,
+          "pagerank_score": 0.00039896055277014293,
+          "in_degree": 112,
+          "year": 2015,
+          "final_score": 0.7871984881693477
+        },
+        {
+          "node_id": 22355,
+          "paper_id": "2981757109",
+          "title": "depth adaptive transformer",
+          "semantic_similarity": 0.5039458274841309,
+          "bm25_score": 9.658560752868652,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7680189194269086
+        },
+        {
+          "node_id": 35138,
+          "paper_id": "2921311659",
+          "title": "neutron an implementation of the transformer translation model and its variants",
+          "semantic_similarity": 0.48382100462913513,
+          "bm25_score": 9.710789680480957,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7558887046642524
+        },
+        {
+          "node_id": 122418,
+          "paper_id": "2949417870",
+          "title": "star transformer",
+          "semantic_similarity": 0.4535641670227051,
+          "bm25_score": 9.12807559967041,
+          "pagerank_score": 8.4417440357049e-06,
+          "in_degree": 3,
+          "year": 2019,
+          "final_score": 0.7272520422652002
+        },
+        {
+          "node_id": 88652,
+          "paper_id": "3006439205",
+          "title": "glu variants improve transformer",
+          "semantic_similarity": 0.46679210662841797,
+          "bm25_score": 8.80254077911377,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.7142642993827031
+        },
+        {
+          "node_id": 162640,
+          "paper_id": "2982295345",
+          "title": "an augmented transformer architecture for natural language generation tasks",
+          "semantic_similarity": 0.3941207230091095,
+          "bm25_score": 9.970035552978516,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7026928976030722
+        },
+        {
+          "node_id": 59751,
+          "paper_id": "1504899363",
+          "title": "on the equivalence of state transformer semantics and predicate transformer semantics",
+          "semantic_similarity": 0.3319406509399414,
+          "bm25_score": 10.62985897064209,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2014,
+          "final_score": 0.6966113327204205
+        },
+        {
+          "node_id": 45718,
+          "paper_id": "2892036039",
+          "title": "improving the transformer translation model with document level context",
+          "semantic_similarity": 0.3354284465312958,
+          "bm25_score": 10.026362419128418,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.6641554759945543
+        },
+        {
+          "node_id": 15784,
+          "paper_id": "2998108143",
+          "title": "axial attention in multidimensional transformers",
+          "semantic_similarity": 0.36255401372909546,
+          "bm25_score": 9.195176124572754,
+          "pagerank_score": 5.792488144879977e-06,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.6576538944474538
+        },
+        {
+          "node_id": 124127,
+          "paper_id": "2970512083",
+          "title": "regularized context gates on transformer for machine translation",
+          "semantic_similarity": 0.3414296507835388,
+          "bm25_score": 9.571738243103027,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.6533164973538156
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 22355,
+          "paper_id": "2981757109",
+          "title": "depth adaptive transformer",
+          "semantic_similarity": 0.5039458274841309,
+          "bm25_score": 9.658560752868652,
+          "pagerank_score": 0.05154153872878371,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9677943882889101
+        },
+        {
+          "node_id": 35138,
+          "paper_id": "2921311659",
+          "title": "neutron an implementation of the transformer translation model and its variants",
+          "semantic_similarity": 0.48382100462913513,
+          "bm25_score": 9.710789680480957,
+          "pagerank_score": 0.04659671697147138,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9556348791803986
+        },
+        {
+          "node_id": 122418,
+          "paper_id": "2949417870",
+          "title": "star transformer",
+          "semantic_similarity": 0.4535641670227051,
+          "bm25_score": 9.12807559967041,
+          "pagerank_score": 0.03916240792499038,
+          "in_degree": 3,
+          "year": 2019,
+          "final_score": 0.9155751149174081
+        },
+        {
+          "node_id": 88652,
+          "paper_id": "3006439205",
+          "title": "glu variants improve transformer",
+          "semantic_similarity": 0.46679210662841797,
+          "bm25_score": 8.80254077911377,
+          "pagerank_score": 0.04241260829567272,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.913983146945897
+        },
+        {
+          "node_id": 162640,
+          "paper_id": "2982295345",
+          "title": "an augmented transformer architecture for natural language generation tasks",
+          "semantic_similarity": 0.3941207230091095,
+          "bm25_score": 9.970035552978516,
+          "pagerank_score": 0.024556709437281776,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9022530248931737
+        },
+        {
+          "node_id": 55399,
+          "paper_id": "2951005624",
+          "title": "spatial transformer networks",
+          "semantic_similarity": 0.4232911765575409,
+          "bm25_score": 8.72899055480957,
+          "pagerank_score": 0.04354500217468251,
+          "in_degree": 112,
+          "year": 2015,
+          "final_score": 0.8816317202965238
+        },
+        {
+          "node_id": 59751,
+          "paper_id": "1504899363",
+          "title": "on the equivalence of state transformer semantics and predicate transformer semantics",
+          "semantic_similarity": 0.3319406509399414,
+          "bm25_score": 10.62985897064209,
+          "pagerank_score": 0.009278608979028893,
+          "in_degree": 1,
+          "year": 2014,
+          "final_score": 0.8809034115342672
+        },
+        {
+          "node_id": 45718,
+          "paper_id": "2892036039",
+          "title": "improving the transformer translation model with document level context",
+          "semantic_similarity": 0.3354284465312958,
+          "bm25_score": 10.026362419128418,
+          "pagerank_score": 0.010135600210378846,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8634585737460937
+        },
+        {
+          "node_id": 15784,
+          "paper_id": "2998108143",
+          "title": "axial attention in multidimensional transformers",
+          "semantic_similarity": 0.36255401372909546,
+          "bm25_score": 9.195176124572754,
+          "pagerank_score": 0.016800548130399665,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.8549054423670172
+        },
+        {
+          "node_id": 124127,
+          "paper_id": "2970512083",
+          "title": "regularized context gates on transformer for machine translation",
+          "semantic_similarity": 0.3414296507835388,
+          "bm25_score": 9.571738243103027,
+          "pagerank_score": 0.01161013947095703,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8526590456201057
+        }
+      ]
+    },
+    "q09": {
+      "query": "representation learning",
+      "category": "ambiguous",
+      "A_semantic_only": [
+        {
+          "node_id": 156080,
+          "paper_id": "2997868027",
+          "title": "graph neighborhood attentive pooling",
+          "semantic_similarity": 0.550773024559021,
+          "bm25_score": 3.8262100219726562,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 158205,
+          "paper_id": "2912933387",
+          "title": "hierarchically clustered representation learning",
+          "semantic_similarity": 0.5421653985977173,
+          "bm25_score": 3.7875614166259766,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9859819791669624
+        },
+        {
+          "node_id": 50279,
+          "paper_id": "2979940103",
+          "title": "pac bayesian contrastive unsupervised representation learning",
+          "semantic_similarity": 0.5388818383216858,
+          "bm25_score": 3.8354294300079346,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.980634509776114
+        },
+        {
+          "node_id": 132988,
+          "paper_id": "2904849495",
+          "title": "recent advances in autoencoder based representation learning",
+          "semantic_similarity": 0.5344515442848206,
+          "bm25_score": 3.9223995208740234,
+          "pagerank_score": 2.1464102012785097e-05,
+          "in_degree": 7,
+          "year": 2018,
+          "final_score": 0.9734195175837891
+        },
+        {
+          "node_id": 35846,
+          "paper_id": "1854067994",
+          "title": "compact part based image representations",
+          "semantic_similarity": 0.5244921445846558,
+          "bm25_score": 3.7244935035705566,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.9572000543881192
+        },
+        {
+          "node_id": 155765,
+          "paper_id": "2951585248",
+          "title": "a theoretical analysis of contrastive unsupervised representation learning",
+          "semantic_similarity": 0.5113051533699036,
+          "bm25_score": 3.8177433013916016,
+          "pagerank_score": 8.546714697440292e-06,
+          "in_degree": 2,
+          "year": 2019,
+          "final_score": 0.9357242701934396
+        },
+        {
+          "node_id": 6415,
+          "paper_id": "3006486727",
+          "title": "learning robust representations via multi view information bottleneck",
+          "semantic_similarity": 0.5065040588378906,
+          "bm25_score": 3.8124077320098877,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.9279054077714779
+        },
+        {
+          "node_id": 49080,
+          "paper_id": "2995224083",
+          "title": "shaping representations through communication community size effect in artificial learning systems",
+          "semantic_similarity": 0.5050344467163086,
+          "bm25_score": 3.6816341876983643,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9255120587308208
+        },
+        {
+          "node_id": 44489,
+          "paper_id": "2918117688",
+          "title": "measuring compositionality in representation learning",
+          "semantic_similarity": 0.4970865845680237,
+          "bm25_score": 3.4540717601776123,
+          "pagerank_score": 6.7922073489648535e-06,
+          "in_degree": 1,
+          "year": 2019,
+          "final_score": 0.9125685017415143
+        },
+        {
+          "node_id": 99606,
+          "paper_id": "2586064251",
+          "title": "symbolic distributed and distributional representations for natural language processing in the era of deep learning a survey",
+          "semantic_similarity": 0.49630868434906006,
+          "bm25_score": 4.238239288330078,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.911301645871559
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 28032,
+          "paper_id": "2273348943",
+          "title": "inverting visual representations with convolutional networks",
+          "semantic_similarity": 0.49581581354141235,
+          "bm25_score": 4.390198230743408,
+          "pagerank_score": 5.768980783988633e-05,
+          "in_degree": 11,
+          "year": 2015,
+          "final_score": 0.7716812071202626
+        },
+        {
+          "node_id": 30083,
+          "paper_id": "2952453038",
+          "title": "unsupervised learning of video representations using lstms",
+          "semantic_similarity": 0.476821631193161,
+          "bm25_score": 4.133315086364746,
+          "pagerank_score": 0.00012050454040615046,
+          "in_degree": 37,
+          "year": 2015,
+          "final_score": 0.7579299890811269
+        },
+        {
+          "node_id": 147144,
+          "paper_id": "2127265454",
+          "title": "word representations via gaussian embedding",
+          "semantic_similarity": 0.4679877758026123,
+          "bm25_score": 4.45710563659668,
+          "pagerank_score": 5.6114425744303444e-05,
+          "in_degree": 10,
+          "year": 2014,
+          "final_score": 0.7552424377770219
+        },
+        {
+          "node_id": 132988,
+          "paper_id": "2904849495",
+          "title": "recent advances in autoencoder based representation learning",
+          "semantic_similarity": 0.5344515442848206,
+          "bm25_score": 3.9223995208740234,
+          "pagerank_score": 2.1464102012785097e-05,
+          "in_degree": 7,
+          "year": 2018,
+          "final_score": 0.7435435277646902
+        },
+        {
+          "node_id": 20368,
+          "paper_id": "2770141166",
+          "title": "unsupervised patient representations from clinical notes with interpretable classification decisions",
+          "semantic_similarity": 0.4866490364074707,
+          "bm25_score": 4.774522304534912,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.7333675218968021
+        },
+        {
+          "node_id": 27281,
+          "paper_id": "2949563612",
+          "title": "finding function in form compositional character models for open vocabulary word representation",
+          "semantic_similarity": 0.3855375647544861,
+          "bm25_score": 4.414753437042236,
+          "pagerank_score": 0.000307427151620057,
+          "in_degree": 26,
+          "year": 2015,
+          "final_score": 0.7333192661260258
+        },
+        {
+          "node_id": 156080,
+          "paper_id": "2997868027",
+          "title": "graph neighborhood attentive pooling",
+          "semantic_similarity": 0.550773024559021,
+          "bm25_score": 3.8262100219726562,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.7147448219249726
+        },
+        {
+          "node_id": 50279,
+          "paper_id": "2979940103",
+          "title": "pac bayesian contrastive unsupervised representation learning",
+          "semantic_similarity": 0.5388818383216858,
+          "bm25_score": 3.8354294300079346,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7066682646966045
+        },
+        {
+          "node_id": 158205,
+          "paper_id": "2912933387",
+          "title": "hierarchically clustered representation learning",
+          "semantic_similarity": 0.5421653985977173,
+          "bm25_score": 3.7875614166259766,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.7057625210965794
+        },
+        {
+          "node_id": 99606,
+          "paper_id": "2586064251",
+          "title": "symbolic distributed and distributional representations for natural language processing in the era of deep learning a survey",
+          "semantic_similarity": 0.49630868434906006,
+          "bm25_score": 4.238239288330078,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.7033398744249256
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 20368,
+          "paper_id": "2770141166",
+          "title": "unsupervised patient representations from clinical notes with interpretable classification decisions",
+          "semantic_similarity": 0.4866490364074707,
+          "bm25_score": 4.774522304534912,
+          "pagerank_score": 0.0061743031979375465,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9323615721634662
+        },
+        {
+          "node_id": 156080,
+          "paper_id": "2997868027",
+          "title": "graph neighborhood attentive pooling",
+          "semantic_similarity": 0.550773024559021,
+          "bm25_score": 3.8262100219726562,
+          "pagerank_score": 0.03840094181407202,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.9142692862294305
+        },
+        {
+          "node_id": 28032,
+          "paper_id": "2273348943",
+          "title": "inverting visual representations with convolutional networks",
+          "semantic_similarity": 0.49581581354141235,
+          "bm25_score": 4.390198230743408,
+          "pagerank_score": 0.010781198530081743,
+          "in_degree": 11,
+          "year": 2015,
+          "final_score": 0.9126488999777546
+        },
+        {
+          "node_id": 132988,
+          "paper_id": "2904849495",
+          "title": "recent advances in autoencoder based representation learning",
+          "semantic_similarity": 0.5344515442848206,
+          "bm25_score": 3.9223995208740234,
+          "pagerank_score": 0.03019826450445224,
+          "in_degree": 7,
+          "year": 2018,
+          "final_score": 0.9088939187226261
+        },
+        {
+          "node_id": 50279,
+          "paper_id": "2979940103",
+          "title": "pac bayesian contrastive unsupervised representation learning",
+          "semantic_similarity": 0.5388818383216858,
+          "bm25_score": 3.8354294300079346,
+          "pagerank_score": 0.03242475684054438,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9061436370285578
+        },
+        {
+          "node_id": 158205,
+          "paper_id": "2912933387",
+          "title": "hierarchically clustered representation learning",
+          "semantic_similarity": 0.5421653985977173,
+          "bm25_score": 3.7875614166259766,
+          "pagerank_score": 0.03407505775111507,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.9052523004868985
+        },
+        {
+          "node_id": 99606,
+          "paper_id": "2586064251",
+          "title": "symbolic distributed and distributional representations for natural language processing in the era of deep learning a survey",
+          "semantic_similarity": 0.49630868434906006,
+          "bm25_score": 4.238239288330078,
+          "pagerank_score": 0.01102889943455987,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9025022826037504
+        },
+        {
+          "node_id": 35846,
+          "paper_id": "1854067994",
+          "title": "compact part based image representations",
+          "semantic_similarity": 0.5244921445846558,
+          "bm25_score": 3.7244935035705566,
+          "pagerank_score": 0.025192992787176276,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.8878489677358041
+        },
+        {
+          "node_id": 155765,
+          "paper_id": "2951585248",
+          "title": "a theoretical analysis of contrastive unsupervised representation learning",
+          "semantic_similarity": 0.5113051533699036,
+          "bm25_score": 3.8177433013916016,
+          "pagerank_score": 0.018565638112167732,
+          "in_degree": 2,
+          "year": 2019,
+          "final_score": 0.88454845842807
+        },
+        {
+          "node_id": 6415,
+          "paper_id": "3006486727",
+          "title": "learning robust representations via multi view information bottleneck",
+          "semantic_similarity": 0.5065040588378906,
+          "bm25_score": 3.8124077320098877,
+          "pagerank_score": 0.016152763501597073,
+          "in_degree": 0,
+          "year": 2020,
+          "final_score": 0.8806203857386105
+        }
+      ]
+    },
+    "q10": {
+      "query": "stability",
+      "category": "ambiguous",
+      "A_semantic_only": [
+        {
+          "node_id": 70635,
+          "paper_id": "2528131983",
+          "title": "real stability testing",
+          "semantic_similarity": 0.43338438868522644,
+          "bm25_score": 7.3421101570129395,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 1.0
+        },
+        {
+          "node_id": 124348,
+          "paper_id": "1543791034",
+          "title": "the geometric stability of voronoi diagrams in normed spaces which are not uniformly convex",
+          "semantic_similarity": 0.407676637172699,
+          "bm25_score": 5.768466949462891,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2012,
+          "final_score": 0.9561202182581785
+        },
+        {
+          "node_id": 14864,
+          "paper_id": "2593262728",
+          "title": "network systems and string stability",
+          "semantic_similarity": 0.39456599950790405,
+          "bm25_score": 7.723991394042969,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.9337420682691776
+        },
+        {
+          "node_id": 92690,
+          "paper_id": "1595221828",
+          "title": "a complete method for checking hurwitz stability of a polytope of matrices",
+          "semantic_similarity": 0.38260090351104736,
+          "bm25_score": 7.69183349609375,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2010,
+          "final_score": 0.9133192086267788
+        },
+        {
+          "node_id": 116207,
+          "paper_id": "2952466705",
+          "title": "stabilization and fault tolerance in presence of unchangeable environment actions",
+          "semantic_similarity": 0.38108813762664795,
+          "bm25_score": 0.0,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.9107371143972788
+        },
+        {
+          "node_id": 22704,
+          "paper_id": "2151358395",
+          "title": "revisiting the complexity of stability of continuous and hybrid systems",
+          "semantic_similarity": 0.36997777223587036,
+          "bm25_score": 8.442381858825684,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.8917731685157559
+        },
+        {
+          "node_id": 122114,
+          "paper_id": "2788810415",
+          "title": "the price of stability of weighted congestion games",
+          "semantic_similarity": 0.36676591634750366,
+          "bm25_score": 5.517613410949707,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.8862909490653681
+        },
+        {
+          "node_id": 7184,
+          "paper_id": "2947319882",
+          "title": "when do trajectories have bounded sensitivity to cumulative perturbations",
+          "semantic_similarity": 0.36456039547920227,
+          "bm25_score": 0.0,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8825264123542933
+        },
+        {
+          "node_id": 118434,
+          "paper_id": "2912134658",
+          "title": "multistage knapsack",
+          "semantic_similarity": 0.3545035123825073,
+          "bm25_score": 3.553908109664917,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.8653606234648628
+        },
+        {
+          "node_id": 117356,
+          "paper_id": "2950578595",
+          "title": "extension complexity of stable set polytopes of bipartite graphs",
+          "semantic_similarity": 0.349434494972229,
+          "bm25_score": 0.0,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.8567084713114503
+        }
+      ],
+      "B_hybrid_global": [
+        {
+          "node_id": 70635,
+          "paper_id": "2528131983",
+          "title": "real stability testing",
+          "semantic_similarity": 0.43338438868522644,
+          "bm25_score": 7.3421101570129395,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.7422699849947535
+        },
+        {
+          "node_id": 22704,
+          "paper_id": "2151358395",
+          "title": "revisiting the complexity of stability of continuous and hybrid systems",
+          "semantic_similarity": 0.36997777223587036,
+          "bm25_score": 8.442381858825684,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.7373668169862402
+        },
+        {
+          "node_id": 14864,
+          "paper_id": "2593262728",
+          "title": "network systems and string stability",
+          "semantic_similarity": 0.39456599950790405,
+          "bm25_score": 7.723991394042969,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.7276555976614936
+        },
+        {
+          "node_id": 92690,
+          "paper_id": "1595221828",
+          "title": "a complete method for checking hurwitz stability of a polytope of matrices",
+          "semantic_similarity": 0.38260090351104736,
+          "bm25_score": 7.69183349609375,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2010,
+          "final_score": 0.7171851899647743
+        },
+        {
+          "node_id": 35815,
+          "paper_id": "1714001321",
+          "title": "almost everywhere algorithmic stability and generalization error",
+          "semantic_similarity": 0.31235891580581665,
+          "bm25_score": 8.525812149047852,
+          "pagerank_score": 1.1279853370380718e-05,
+          "in_degree": 2,
+          "year": 2012,
+          "final_score": 0.714864002891965
+        },
+        {
+          "node_id": 166889,
+          "paper_id": "2105674142",
+          "title": "stability conditions for online learnability",
+          "semantic_similarity": 0.3168286085128784,
+          "bm25_score": 8.79234504699707,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2011,
+          "final_score": 0.710474512463755
+        },
+        {
+          "node_id": 56614,
+          "paper_id": "2950117065",
+          "title": "random access broadcast stability and throughput analysis",
+          "semantic_similarity": 0.26349902153015137,
+          "bm25_score": 8.562771797180176,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2007,
+          "final_score": 0.6753591734798139
+        },
+        {
+          "node_id": 140571,
+          "paper_id": "2531114077",
+          "title": "average stability is invariant to data preconditioning implications to exp concave empirical risk minimization",
+          "semantic_similarity": 0.28874561190605164,
+          "bm25_score": 7.986865997314453,
+          "pagerank_score": 9.791364961219481e-06,
+          "in_degree": 1,
+          "year": 2016,
+          "final_score": 0.6718255747951143
+        },
+        {
+          "node_id": 168826,
+          "paper_id": "2941998553",
+          "title": "stability optimization of positive semi markov jump linear systems via convex optimization",
+          "semantic_similarity": 0.3206214904785156,
+          "bm25_score": 7.74644660949707,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2019,
+          "final_score": 0.6717533419975525
+        },
+        {
+          "node_id": 59312,
+          "paper_id": "2950475993",
+          "title": "asymptotic stability and decay rates of homogeneous positive systems with bounded and unbounded delays",
+          "semantic_similarity": 0.29877862334251404,
+          "bm25_score": 8.148065567016602,
+          "pagerank_score": 5.292628542837539e-06,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.6709634128957823
+        }
+      ],
+      "C_hybrid_personalized": [
+        {
+          "node_id": 70635,
+          "paper_id": "2528131983",
+          "title": "real stability testing",
+          "semantic_similarity": 0.43338438868522644,
+          "bm25_score": 7.3421101570129395,
+          "pagerank_score": 0.09606882991415266,
+          "in_degree": 0,
+          "year": 2016,
+          "final_score": 0.9422699849947536
+        },
+        {
+          "node_id": 22704,
+          "paper_id": "2151358395",
+          "title": "revisiting the complexity of stability of continuous and hybrid systems",
+          "semantic_similarity": 0.36997777223587036,
+          "bm25_score": 8.442381858825684,
+          "pagerank_score": 0.03953782082291776,
+          "in_degree": 0,
+          "year": 2014,
+          "final_score": 0.937108895759524
+        },
+        {
+          "node_id": 14864,
+          "paper_id": "2593262728",
+          "title": "network systems and string stability",
+          "semantic_similarity": 0.39456599950790405,
+          "bm25_score": 7.723991394042969,
+          "pagerank_score": 0.06145979693076543,
+          "in_degree": 0,
+          "year": 2017,
+          "final_score": 0.927525829981664
+        },
+        {
+          "node_id": 92690,
+          "paper_id": "1595221828",
+          "title": "a complete method for checking hurwitz stability of a polytope of matrices",
+          "semantic_similarity": 0.38260090351104736,
+          "bm25_score": 7.69183349609375,
+          "pagerank_score": 0.05079218863090932,
+          "in_degree": 0,
+          "year": 2010,
+          "final_score": 0.917000038326899
+        },
+        {
+          "node_id": 124348,
+          "paper_id": "1543791034",
+          "title": "the geometric stability of voronoi diagrams in normed spaces which are not uniformly convex",
+          "semantic_similarity": 0.407676637172699,
+          "bm25_score": 5.768466949462891,
+          "pagerank_score": 0.07314872760410839,
+          "in_degree": 0,
+          "year": 2012,
+          "final_score": 0.8598023238066136
+        },
+        {
+          "node_id": 30475,
+          "paper_id": "1885677344",
+          "title": "on the stability of the pwp method",
+          "semantic_similarity": 0.3456514775753021,
+          "bm25_score": 6.171623229980469,
+          "pagerank_score": 0.017849428897857216,
+          "in_degree": 0,
+          "year": 2015,
+          "final_score": 0.8278001418434634
+        },
+        {
+          "node_id": 29876,
+          "paper_id": "2949380420",
+          "title": "bearing based formation stabilization with directed interaction topologies",
+          "semantic_similarity": 0.33292511105537415,
+          "bm25_score": 6.3454484939575195,
+          "pagerank_score": 0.006503073108826754,
+          "in_degree": 1,
+          "year": 2015,
+          "final_score": 0.8246513217447073
+        },
+        {
+          "node_id": 13720,
+          "paper_id": "2894351143",
+          "title": "a simple framework for stability analysis of state dependent networks of heterogeneous agents",
+          "semantic_similarity": 0.32563209533691406,
+          "bm25_score": 6.515228271484375,
+          "pagerank_score": 8.915628296144328e-07,
+          "in_degree": 0,
+          "year": 2018,
+          "final_score": 0.8232240285274399
+        },
+        {
+          "node_id": 122114,
+          "paper_id": "2788810415",
+          "title": "the price of stability of weighted congestion games",
+          "semantic_similarity": 0.36676591634750366,
+          "bm25_score": 5.517613410949707,
+          "pagerank_score": 0.03667424949154195,
+          "in_degree": 1,
+          "year": 2018,
+          "final_score": 0.8181927595620675
+        },
+        {
+          "node_id": 72625,
+          "paper_id": "2952317365",
+          "title": "two species evolutionary game model of user and moderator dynamics",
+          "semantic_similarity": 0.3377610743045807,
+          "bm25_score": 4.292482376098633,
+          "pagerank_score": 0.010814612042609754,
+          "in_degree": 0,
+          "year": 2012,
+          "final_score": 0.7467903950623608
+        }
+      ]
+    }
+  }
+}

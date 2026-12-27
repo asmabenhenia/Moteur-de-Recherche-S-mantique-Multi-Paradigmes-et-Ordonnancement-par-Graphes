@@ -1,0 +1,4 @@
+method,model,embedding_dim,num_documents,training_sec,encoding_sec,index_type,index_size_mb,avg_query_ms,min_query_ms,max_query_ms
+lsa,lsa,300,20000,45.885,1.58,Flat,24.16,103.383,95.349,119.401
+fasttext,fasttext,300,20000,148.262,15.101,Flat,24.16,5.736,3.89,12.213
+transformer,sentence-transformers/all-MiniLM-L6-v2,384,20000,0.0,1507.462,Flat,30.88,16.807,12.876,20.355

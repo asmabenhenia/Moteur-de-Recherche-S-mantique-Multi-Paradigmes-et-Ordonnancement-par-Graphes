@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data (large files downloaded by scripts)
+data/raw/
+data/processed/*.parquet
+data/processed/*.npy
+data/parquet/
+models/
+indexes/
+
+# Keep reports and small metadata under version control
+!data/processed/dataset_report.json
+!results/figures/.gitkeep
+!results/tables/.gitkeep
+!results/logs/.gitkeep
+
+# Streamlit / OS
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+*.log

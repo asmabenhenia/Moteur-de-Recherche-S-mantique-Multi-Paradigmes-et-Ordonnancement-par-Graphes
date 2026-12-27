@@ -1,0 +1,11 @@
+{
+  "method": "transformer",
+  "embedding_dim": 384,
+  "num_documents": 20000,
+  "training_sec": 0.0,
+  "encoding_sec": 1507.462,
+  "embedding_bytes": 30720000,
+  "index_bytes": 30880173,
+  "index_type": "Flat",
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2"
+}

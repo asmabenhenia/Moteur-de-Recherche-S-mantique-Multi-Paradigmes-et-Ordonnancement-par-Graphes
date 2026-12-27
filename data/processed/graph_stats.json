@@ -1,0 +1,15 @@
+{
+  "num_nodes": 169343,
+  "num_edges": 15974,
+  "invalid_references_removed": 0,
+  "self_loops": 0,
+  "directed": true,
+  "edge_convention": "edge (src, dst) means src cites dst; rank flows from src to dst",
+  "dangling_nodes": 160902,
+  "mean_in_degree": 0.09432926073117873,
+  "mean_out_degree": 0.09432926073117873,
+  "max_in_degree": 503,
+  "max_out_degree": 21,
+  "csr_nnz": 15974,
+  "csr_memory_mb": 0.87
+}

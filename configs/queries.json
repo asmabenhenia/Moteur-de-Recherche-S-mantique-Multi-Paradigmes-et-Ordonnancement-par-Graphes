@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q01",
+    "category": "synonyms",
+    "query": "neural network language representation",
+    "note": "Synonymous phrasing for word embeddings and transformer language models."
+  },
+  {
+    "id": "q02",
+    "category": "synonyms",
+    "query": "graph structured convolution message passing",
+    "note": "Synonymous phrasing for graph neural networks."
+  },
+  {
+    "id": "q03",
+    "category": "synonyms",
+    "query": "unsupervised dimensionality reduction latent semantic topics",
+    "note": "Synonymous phrasing for latent semantic analysis / topic models."
+  },
+  {
+    "id": "q04",
+    "category": "rare_technical",
+    "query": "Bayesian variational inference rope stochastic gradient",
+    "note": "Rare technical phrasing from Bayesian deep learning literature (ROPE)."
+  },
+  {
+    "id": "q05",
+    "category": "rare_technical",
+    "query": "heteroscedastic Gaussian process kernel spectral mixture",
+    "note": "Rare technical vocabulary from Gaussian process literature."
+  },
+  {
+    "id": "q06",
+    "category": "rare_technical",
+    "query": "polyharmonic spline radial basis function manifold denoising",
+    "note": "Rare terminology from numerical analysis / manifold learning."
+  },
+  {
+    "id": "q07",
+    "category": "ambiguous",
+    "query": "attention",
+    "note": "Ambiguous single term: attention in transformers vs. cognitive science vs. resource allocation."
+  },
+  {
+    "id": "q08",
+    "category": "ambiguous",
+    "query": "transformer",
+    "note": "Ambiguous: neural transformer architecture vs. electrical transformer / power grid."
+  },
+  {
+    "id": "q09",
+    "category": "ambiguous",
+    "query": "representation learning",
+    "note": "Broad ambiguous phrase spanning NLP, vision, graphs and reinforcement learning."
+  },
+  {
+    "id": "q10",
+    "category": "ambiguous",
+    "query": "stability",
+    "note": "Ambiguous: numerical stability, training stability, graph stability, control theory."
+  }
+]

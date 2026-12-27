@@ -1,0 +1,116 @@
+project:
+  name: "Semantic Scholar Search Engine"
+  title_en: "Multi-Paradigm Semantic Search Engine and Graph-Based Ranking"
+  title_fr: "Moteur de Recherche Sémantique Multi-Paradigmes et Ordonnancement par Graphes"
+  random_seed: 42
+
+# Chemins relatifs à la racine du projet ; résolus dans src/config.py
+paths:
+  raw_dir: "data/raw/ogbn_arxiv"
+  processed_dir: "data/processed"
+  parquet_dir: "data/parquet"
+  models_dir: "models"
+  indexes_dir: "indexes"
+  results_dir: "results"
+  figures_dir: "results/figures"
+  tables_dir: "results/tables"
+  logs_dir: "results/logs"
+  queries_file: "configs/queries.json"
+  dataset_report: "data/processed/dataset_report.json"
+
+# « dev » = sous-ensemble reproductible ; « full » = au moins 100 000 documents appariés
+mode: "dev"
+
+dataset:
+  graph_url: "https://snap.stanford.edu/ogb/data/nodeproppred/arxiv.zip"
+  text_url: "https://snap.stanford.edu/ogb/data/misc/ogbn_arxiv/titleabs.tsv.gz"
+  ogb_name: "ogbn-arxiv"
+  expected_nodes: 169343
+  expected_edges: 1166243
+  min_matched_documents: 100000
+  download_timeout_sec: 300
+  download_chunk_bytes: 1048576
+  max_download_retries: 3
+
+dev:
+  sample_size: 20000
+  subsample_edges: true
+
+preprocessing:
+  min_token_len: 2
+  max_token_len: 40
+  min_abstract_chars: 20
+  window_size: 4
+  min_bigram_count: 5
+  min_trigram_count: 3
+  min_pmi_count: 5
+  top_collocations: 300
+  max_vocab_features: 100000
+  ngram_range: [1, 2]
+  spark:
+    enabled: false            # activé automatiquement en mode full si Spark démarre
+    master: "local[*]"
+    driver_memory: "4g"
+    executor_memory: "4g"
+    shuffle_partitions: 4
+    startup_timeout_sec: 90
+
+bm25:
+  k1: 1.5
+  b: 0.75
+
+lsa:
+  n_components: 300
+  max_features: 120000
+  min_df: 2
+  max_df: 0.95
+
+fasttext:
+  vector_size: 300
+  window: 5
+  min_count: 2
+  epochs: 5
+  workers: 4
+  min_n: 3
+  max_n: 6
+  seed: 42
+
+transformer:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  batch_size: 64
+  max_seq_length: 256
+  device: "auto"
+  normalize_embeddings: true
+
+faiss:
+  # « Flat » (exact) pour dev, « HNSW32 » ou « IVFPQ » pour full
+  dev_index_type: "Flat"
+  full_index_type: "HNSW32"
+  hnsw_m: 32
+  hnsw_ef_construction: 200
+  hnsw_ef_search: 128
+  ivf_nlist: 256
+  ivf_m: 16
+  ivf_nbits: 8
+
+graph:
+  alpha: 0.85
+  tol: 1.0e-6
+  max_iter: 100
+  personalization_top_k: 20
+  personalization_alpha: 0.85
+
+ranking:
+  lambda1: 0.45
+  lambda2: 0.35
+  lambda3: 0.20
+  normalization: "minmax"    # minmax | sigmoid
+  candidate_pool: 2000       # taille de l'union des candidats FAISS/BM25 avant reclassement hybride
+  log_eps: 1.0e-300
+
+experiments:
+  textrank_document_count: 20
+  convergence_alphas: [0.5, 0.85, 0.95]
+  convergence_tol: 1.0e-6
+  convergence_max_iter: 250
+  top_k_analysis: 10
