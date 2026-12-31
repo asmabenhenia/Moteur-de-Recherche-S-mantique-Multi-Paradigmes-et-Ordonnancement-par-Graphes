@@ -1,4 +1,4 @@
-"""Unified search engine connecting embeddings, FAISS, BM25, PageRank and TextRank."""
+"""Moteur de recherche unifié reliant plongements, FAISS, BM25, PageRank et TextRank."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ _ENGINE_CACHE: dict[tuple[str, str], "SearchEngine"] = {}
 
 
 class SearchEngine:
-    """Lazy-loading, caching search engine for a given mode (dev/full)."""
+    """Moteur de recherche avec chargement paresseux et mise en cache pour un mode (dev/full)."""
 
     def __init__(self, cfg: Config | None = None):
         self.cfg = cfg or load_config()
@@ -52,7 +52,7 @@ class SearchEngine:
             kw_path = self.parquet_dir / "textrank_keywords.parquet"
             if kw_path.exists():
                 self.keywords = read_parquet(kw_path)
-            logger.info("Loaded %d processed documents", len(self.documents))
+            logger.info("%d documents traités chargés", len(self.documents))
         return self.documents
 
     def load_bm25(self) -> BM25:
@@ -79,11 +79,11 @@ class SearchEngine:
     def load_embeddings(self, method: str) -> np.ndarray:
         method = METHOD_ALIASES.get(method.lower(), method.lower())
         if method not in {"lsa", "fasttext", "transformer"}:
-            raise ValueError(f"Unknown embedding method: {method!r}")
+            raise ValueError(f"Méthode de plongement inconnue : {method!r}")
         if method not in self._embeddings:
             path = self.cfg.path("models_dir") / method / f"{method}_embeddings.npy"
             if not path.exists():
-                raise FileNotFoundError(f"Embeddings missing for {method}: {path}. Run the embedding pipeline first.")
+                raise FileNotFoundError(f"Plongements manquants pour {method} : {path}. Exécutez d'abord le pipeline de plongements.")
             self._embeddings[method] = np.load(path, mmap_mode="r")
         return self._embeddings[method]
 
@@ -92,7 +92,7 @@ class SearchEngine:
         if method not in self._indexes:
             index_dir = self.cfg.path("indexes_dir") / method
             if not (index_dir / "faiss.index").exists():
-                raise FileNotFoundError(f"FAISS index missing for {method}: {index_dir}")
+                raise FileNotFoundError(f"Index FAISS manquant pour {method} : {index_dir}")
             self._indexes[method] = FaissIndex(self.cfg).load(index_dir)
         return self._indexes[method]
 
@@ -115,12 +115,12 @@ class SearchEngine:
         return encoder.encode_query(query).astype(np.float32)
 
     def semantic_candidates(self, query: str, method: str, top_k: int = 2000) -> tuple[np.ndarray, np.ndarray]:
-        """Retrieve (node_ids, cosine_similarities) using FAISS."""
+        """Récupère (node_ids, similarités cosinus) à l'aide de FAISS."""
         q_vec = self.encode_query(query, method)
         return self.load_index(method).search(q_vec, top_k=top_k)
 
     def exact_cosine_for_nodes(self, method: str, node_ids: Sequence[int], query_vec: np.ndarray) -> np.ndarray:
-        """Compute exact cosine similarity for a candidate set from cached embeddings."""
+        """Calcule la similarité cosinus exacte d'un ensemble de candidats à partir des plongements mis en cache."""
         embeddings = self.load_embeddings(method)
         index = self.load_index(method)
         pos = {int(n): i for i, n in enumerate(index.node_ids)}
@@ -131,7 +131,7 @@ class SearchEngine:
         return sims
 
     def personalized_ranks(self, query: str, method: str, top_k_seeds: int | None = None) -> np.ndarray:
-        """Compute query-specific Personalized PageRank from semantic Top-K seeds."""
+        """Calcule le PageRank personnalisé spécifique à la requête à partir des germes sémantiques Top-K."""
         k = top_k_seeds or self.cfg.get("graph.personalization_top_k", 20)
         cache_key = f"{method}::{query.strip().lower()}::{k}"
         if cache_key not in self._ppr_cache:
@@ -172,10 +172,10 @@ class SearchEngine:
         top_k: int = 10,
         candidate_pool: int | None = None,
     ) -> pd.DataFrame:
-        """Execute semantic + BM25 + (Global|Personalized) PageRank hybrid retrieval.
+        """Exécute une recherche hybride sémantique + BM25 + PageRank (Global|Personnalisé).
 
-        Candidate pool = union of FAISS Top-C and BM25 Top-C (documented),
-        re-ranked with the calibrated professor formula.
+        Pool de candidats = union du Top-C FAISS et du Top-C BM25 (documenté),
+        reclassé avec la formule calibrée du professeur.
         """
         method = METHOD_ALIASES.get(method.lower(), method.lower())
         pool = candidate_pool or self.cfg.get("ranking.candidate_pool", 2000)
@@ -217,11 +217,11 @@ class SearchEngine:
         return self._decorate(ranked.head(top_k))
 
     def get_document_details(self, node_id: int) -> dict[str, Any]:
-        """Return metadata, scores and neighbour citations for one paper."""
+        """Renvoie les métadonnées, les scores et les citations voisines d'un article."""
         docs = self.load_documents()
         row = docs[docs["node_id"] == int(node_id)]
         if row.empty:
-            raise KeyError(f"Document node_id={node_id} not in the active corpus")
+            raise KeyError(f"Le document node_id={node_id} n'appartient pas au corpus actif")
         doc = row.iloc[0].to_dict()
         graph = self.load_graph()
         global_pr = self.load_global_pagerank()

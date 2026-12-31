@@ -1,13 +1,13 @@
-"""Compatibility shim for OGB 1.3.6 with PyTorch >= 2.6 on Windows.
+"""Shim de compatibilité pour OGB 1.3.6 avec PyTorch >= 2.6 sous Windows.
 
-PyTorch 2.6 changed ``torch.load`` to default to ``weights_only=True``, which
-rejects the NumPy-object pickle inside OGB's ``processed/data_processed`` cache
-(``_pickle.UnpicklingError: Weights only load failed``). OGB 1.3.6 calls
-``torch.load(path)`` without that keyword.
+PyTorch 2.6 a modifié ``torch.load`` pour utiliser par défaut ``weights_only=True``,
+ce qui rejette l'objet pickle contenant des tableaux NumPy dans le cache
+``processed/data_processed`` d'OGB (``_pickle.UnpicklingError: Weights only load failed``).
+OGB 1.3.6 appelle ``torch.load(path)`` sans ce paramètre nommé.
 
-This context manager temporarily restores ``weights_only=False`` ONLY while
-loading OGB's locally generated, trusted cache. No untrusted checkpoint is
-ever loaded through this shim.
+Ce gestionnaire de contexte rétablit temporairement ``weights_only=False``
+UNIQUEMENT pendant le chargement du cache local fiable généré par OGB.
+Aucun point de contrôle non fiable n'est jamais chargé via ce shim.
 """
 
 from __future__ import annotations

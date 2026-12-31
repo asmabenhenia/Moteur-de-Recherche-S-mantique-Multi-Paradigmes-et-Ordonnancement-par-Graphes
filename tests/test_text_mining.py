@@ -39,7 +39,7 @@ def test_bm25_length_normalisation_and_idf():
     docs = [["graph"] * 10 + ["network"], ["graph"]]
     bm25 = BM25(k1=1.5, b=0.75).fit(docs)
     assert bm25.doc_lengths.tolist() == [11, 1]
-    # idf('network') < idf('graph') because 'graph' appears in both docs
+    # idf('network') < idf('graph') car 'graph' apparaît dans les deux documents
     assert bm25.idf[bm25.vocab["network"]] > bm25.idf[bm25.vocab["graph"]]
     assert bm25.avgdl == pytest.approx(6.0)
 

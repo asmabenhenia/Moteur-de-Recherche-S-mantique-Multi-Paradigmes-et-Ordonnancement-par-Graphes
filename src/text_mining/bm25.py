@@ -1,15 +1,15 @@
-"""BM25 (Okapi) retrieval from scratch using a sparse inverted index.
+"""Recherche BM25 (Okapi) implémentée de zéro à l'aide d'un index inversé creux.
 
-Score for query q and document d:
+Score pour la requête q et le document d :
 
     score(q, d) = sum_{t in q} IDF(t) * [ tf(t,d) * (k1 + 1) ]
                   / [ tf(t,d) + k1 * (1 - b + b * |d| / avgdl) ]
 
     IDF(t) = log(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
 
-For a fixed document d, the normalisation constant
-K(d) = k1 * (1 - b + b * |d| / avgdl) is shared by all query terms, so the
-entire corpus can be scored with two sparse matrix-vector products.
+Pour un document fixe d, la constante de normalisation
+K(d) = k1 * (1 - b + b * |d| / avgdl) est partagée par tous les termes de la requête :
+l'ensemble du corpus peut donc être scoré avec deux produits matrice-vecteur creux.
 """
 
 from __future__ import annotations
@@ -30,11 +30,11 @@ logger = get_logger(__name__)
 
 
 class BM25:
-    """Okapi BM25 with exact sparse scoring and top-K retrieval."""
+    """BM25 d'Okapi avec calcul de score creux exact et récupération du top-K."""
 
     def __init__(self, k1: float = 1.5, b: float = 0.75):
         if k1 <= 0 or not 0.0 <= b <= 1.0:
-            raise ValueError("BM25 requires k1 > 0 and 0 <= b <= 1")
+            raise ValueError("BM25 requiert k1 > 0 et 0 <= b <= 1")
         self.k1 = k1
         self.b = b
         self.vocab: dict[str, int] = {}
@@ -42,7 +42,7 @@ class BM25:
         self.doc_lengths: np.ndarray | None = None
         self.avgdl: float = 0.0
         self.doc_freq: np.ndarray | None = None
-        self.tf_matrix: sparse.csr_matrix | None = None  # shape (N_docs, V)
+        self.tf_matrix: sparse.csr_matrix | None = None  # forme (N_docs, V)
         self.node_ids: np.ndarray | None = None
         self.num_docs: int = 0
 
@@ -51,11 +51,11 @@ class BM25:
         token_lists: Sequence[Sequence[str]],
         node_ids: Sequence[int] | None = None,
     ) -> "BM25":
-        """Build the vocabulary, document-term TF matrix, document lengths and IDF."""
+        """Construit le vocabulaire, la matrice TF terme-document, les longueurs des documents et l'IDF."""
         token_lists = list(token_lists)
         self.num_docs = len(token_lists)
         if self.num_docs == 0:
-            raise ValueError("Cannot fit BM25 on an empty corpus")
+            raise ValueError("Impossible d'ajuster BM25 sur un corpus vide")
         self.node_ids = np.asarray(node_ids if node_ids is not None else range(self.num_docs), dtype=np.int64)
 
         vocab: dict[str, int] = {}
@@ -86,14 +86,14 @@ class BM25:
         n = float(self.num_docs)
         self.idf = np.log(1.0 + (n - self.doc_freq + 0.5) / (self.doc_freq + 0.5)).astype(np.float32)
         logger.info(
-            "BM25 fitted: docs=%d, vocab=%d, nnz=%d, avgdl=%.2f, k1=%.2f, b=%.2f",
+            "BM25 ajusté : docs=%d, vocab=%d, nnz=%d, avgdl=%.2f, k1=%.2f, b=%.2f",
             self.num_docs, len(vocab), self.tf_matrix.nnz, self.avgdl, self.k1, self.b,
         )
         return self
 
     @staticmethod
     def preprocess_query(query: str | Iterable[str]) -> list[str]:
-        """Apply the same scientific tokenization/lemmatization used at index time."""
+        """Applique la même tokenisation/lemmatisation scientifique que lors de l'indexation."""
         if isinstance(query, str):
             from src.preprocessing.lemmatization import lemmatize_tokens
             from src.preprocessing.stopwords import get_stopwords
@@ -113,9 +113,9 @@ class BM25:
         return idx, np.asarray(weights, dtype=np.float32)
 
     def score_all(self, query: str | Iterable[str]) -> np.ndarray:
-        """Return BM25 scores for *all* documents as a float32 array."""
+        """Renvoie les scores BM25 de *tous* les documents sous forme de tableau float32."""
         if self.tf_matrix is None or self.idf is None or self.doc_lengths is None:
-            raise RuntimeError("BM25 must be fitted before scoring")
+            raise RuntimeError("BM25 doit être ajusté avant le calcul des scores")
         q_idx, q_tf = self._query_vector(query)
         if not q_idx:
             return np.zeros(self.num_docs, dtype=np.float32)
@@ -126,9 +126,9 @@ class BM25:
         return ((self.k1 + 1.0) * idf_weighted / denom).astype(np.float32)
 
     def scores_for_nodes(self, query: str | Iterable[str], node_ids: Iterable[int]) -> dict[int, float]:
-        """Score a specific candidate set of node IDs (for hybrid re-ranking)."""
+        """Calcule les scores d'un ensemble précis d'identifiants de nœuds candidats (pour le reclassement hybride)."""
         if self.node_ids is None:
-            raise RuntimeError("BM25 must be fitted before scoring")
+            raise RuntimeError("BM25 doit être ajusté avant le calcul des scores")
         all_scores = self.score_all(query)
         wanted = list(node_ids)
         id_to_row = {int(n): i for i, n in enumerate(self.node_ids)}

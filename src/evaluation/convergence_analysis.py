@@ -78,9 +78,10 @@ def run_convergence_analysis(cfg: Config | None = None) -> dict:
         "max_iter": max_iter,
         "summary": summaries,
         "analysis": (
-            "The L1 error contracts roughly geometrically at a rate governed by alpha; "
-            "larger alpha slows convergence and increases both iteration count and CPU time, "
-            "while retaining more weight on thecitation-link structure versus teleportation."
+            "L'erreur L1 se contracte approximativement de façon géométrique à un rythme régi "
+            "par alpha ; une valeur plus élevée d'alpha ralentit la convergence et accroît tant "
+            "le nombre d'itérations que le temps CPU, tout en conservant davantage de poids à la "
+            "structure des liens de citation par rapport à la téléportation."
         ).replace("thecitation", "the citation"),
     }
     write_json(out, tables_dir / "exp4_convergence.json")

@@ -1,8 +1,8 @@
-"""FAISS vector index supporting exact (Flat), HNSW and IVF-PQ indexes.
+"""Index vectoriel FAISS prenant en charge les index exacts (Flat), HNSW et IVF-PQ.
 
-Because all embeddings are L2-normalised, inner-product search is equivalent
-to cosine similarity. ``node_ids`` maps FAISS internal positions back to
-official OGBN-Arxiv graph node IDs.
+Tous les plongements étant normalisés selon la norme L2, la recherche par produit
+interne équivaut à une similarité cosinus. ``node_ids`` associe les positions
+internes de FAISS aux identifiants officiels des nœuds du graphe OGBN-Arxiv.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ logger = get_logger(__name__)
 
 
 class FaissIndex:
-    """Wrapper around FAISS with persisted node-ID alignment."""
+    """Enveloppe autour de FAISS avec alignement persistant des identifiants de nœuds."""
 
     def __init__(self, cfg: Config | None = None, index_type: str | None = None):
         self.cfg = cfg or load_config()
@@ -38,7 +38,7 @@ class FaissIndex:
 
     @staticmethod
     def cosine_search(embeddings: np.ndarray, query_vec: np.ndarray, top_k: int):
-        """Exact cosine search without FAISS (unit test reference implementation)."""
+        """Recherche cosinus exacte sans FAISS (implémentation de référence pour les tests unitaires)."""
         sims = embeddings @ query_vec.astype(np.float32)
         k = min(top_k, len(sims))
         top = np.argpartition(sims, -k)[-k:]
@@ -60,27 +60,27 @@ class FaissIndex:
             m = int(self.cfg.get("faiss.ivf_m", 16))
             nbits = int(self.cfg.get("faiss.ivf_nbits", 8))
             if dim % m != 0:
-                raise ValueError(f"IVFPQ requires dim ({dim}) divisible by m ({m})")
+                raise ValueError(f"IVFPQ exige que dim ({dim}) soit divisible par m ({m})")
             quantizer = faiss.IndexFlatIP(dim)
             return faiss.IndexIVFPQ(quantizer, dim, nlist, m, nbits, faiss.METRIC_INNER_PRODUCT)
-        raise ValueError(f"Unsupported FAISS index_type: {self.index_type!r}")
+        raise ValueError(f"Type d'index FAISS non pris en charge : {self.index_type!r}")
 
     def build(self, embeddings: np.ndarray, node_ids: Sequence[int]) -> "FaissIndex":
         import faiss
 
         embeddings = np.ascontiguousarray(embeddings, dtype=np.float32)
         if embeddings.ndim != 2:
-            raise ValueError("embeddings must be a 2D array")
+            raise ValueError("embeddings doit être un tableau à deux dimensions")
         self.dim = embeddings.shape[1]
         self.node_ids = np.asarray(list(node_ids), dtype=np.int64)
         if len(self.node_ids) != embeddings.shape[0]:
-            raise ValueError("node_ids length must match embeddings rows")
+            raise ValueError("La longueur de node_ids doit correspondre au nombre de lignes de embeddings")
 
-        # IVF-PQ requires enough training points; fall back to HNSW/Flat on tiny corpora.
+        # IVF-PQ nécessite suffisamment de points d'entraînement ; repli vers HNSW/Flat sur les petits corpus.
         requested = self.index_type
         if requested == "IVFPQ" and embeddings.shape[0] < max(1024, int(self.cfg.get("faiss.ivf_nlist", 256)) * 4):
             logger.warning(
-                "IVFPQ requires >= %d training vectors; only %d available. Using HNSW32 instead.",
+                "IVFPQ requiert >= %d vecteurs d'entraînement ; seulement %d disponibles. Utilisation de HNSW32 à la place.",
                 max(1024, int(self.cfg.get("faiss.ivf_nlist", 256)) * 4), embeddings.shape[0],
             )
             self.index_type = "HNSW32"
@@ -100,15 +100,15 @@ class FaissIndex:
         else:
             self.index.add(embeddings)
             self.trained = True
-        logger.info("FAISS %s index built: %d vectors x %d dims", self.index_type, embeddings.shape[0], self.dim)
+        logger.info("Index FAISS %s construit : %d vecteurs x %d dimensions", self.index_type, embeddings.shape[0], self.dim)
         return self
 
     def search(self, query_vec: np.ndarray, top_k: int = 10) -> tuple[np.ndarray, np.ndarray]:
         if self.index is None or self.node_ids is None:
-            raise RuntimeError("Index must be built or loaded before search")
+            raise RuntimeError("L'index doit être construit ou chargé avant la recherche")
         q = np.ascontiguousarray(np.asarray(query_vec, dtype=np.float32).reshape(1, -1))
         if q.shape[1] != self.dim:
-            raise ValueError(f"Query dim {q.shape[1]} != index dim {self.dim}")
+            raise ValueError(f"Dimension de la requête {q.shape[1]} != dimension de l'index {self.dim}")
         k = min(top_k, len(self.node_ids))
         scores, positions = self.index.search(q, k)
         valid = positions[0] >= 0
@@ -146,5 +146,5 @@ class FaissIndex:
             return sum(f.stat().st_size for f in (directory / "faiss.index", directory / "node_ids.npy"))
         if self.index is None:
             return 0
-        # Exact byte size via temporary serialization-free estimate for in-memory index
+        # Taille en octets estimée sans sérialisation temporaire pour l'index en mémoire
         return int(self.index.ntotal * self.dim * 4) + int(len(self.node_ids) * 8)

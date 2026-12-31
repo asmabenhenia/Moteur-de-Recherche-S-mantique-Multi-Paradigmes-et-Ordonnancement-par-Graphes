@@ -11,7 +11,7 @@ from src.config import Config
 
 @pytest.fixture
 def tiny_cfg(tmp_path) -> Config:
-    """Config pointing all output directories at an isolated temporary folder."""
+    """Configuration redirigeant tous les répertoires de sortie vers un dossier temporaire isolé."""
     data = {
         "project": {"name": "test", "random_seed": 42},
         "paths": {
@@ -77,7 +77,7 @@ def tiny_tokens() -> list[list[str]]:
 
 @pytest.fixture
 def tiny_adj() -> sparse.csr_matrix:
-    """6-node directed graph with a dangling node (5) and spider trap (0 <-> 1)."""
+    """Graphe orienté à 6 nœuds avec un nœud pendant (5) et un piège d'araignée (0 <-> 1)."""
     src = np.array([0, 0, 1, 1, 2, 3, 4, 4], dtype=np.int64)
     dst = np.array([1, 2, 0, 2, 3, 4, 0, 1], dtype=np.int64)
     return sparse.csr_matrix((np.ones(len(src)), (src, dst)), shape=(6, 6), dtype=np.float64)

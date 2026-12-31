@@ -1,4 +1,4 @@
-"""Independent PageRank via NetworkX (scipy-backed) for cross-validation."""
+"""PageRank indépendant via NetworkX (adossé à SciPy) pour validation croisée."""
 
 from __future__ import annotations
 
@@ -31,11 +31,11 @@ def pagerank_networkx(
     max_iter: int = 100,
     personalization: np.ndarray | None = None,
 ) -> LibraryPageRankResult:
-    """Compute PageRank with NetworkX's independent SciPy implementation.
+    """Calcule PageRank avec l'implémentation SciPy indépendante de NetworkX.
 
-    ``pagerank_scipy`` builds its own transition system from the DiGraph and
-    solves ``(I - alpha P^T) x = (1-alpha) v`` via sparse linear algebra /
-    iteration, making it genuinely independent of our power-iteration code.
+    ``pagerank_scipy`` construit son propre système de transition à partir du DiGraph
+    et résout ``(I - alpha P^T) x = (1-alpha) v`` par algèbre linéaire creuse / itération,
+    ce qui le rend véritablement indépendant de notre code d'itérations de puissance.
     """
     import time
 
@@ -51,7 +51,7 @@ def pagerank_networkx(
             graph, alpha=alpha, tol=tol, max_iter=max_iter, personalization=pers, weight=None
         )
         method = "networkx.pagerank_scipy"
-    except AttributeError:  # older/newer NetworkX legacy API naming
+    except AttributeError:  # dénomination historique des API NetworkX selon les versions
         scores_dict = nx.pagerank(
             graph, alpha=alpha, tol=tol, max_iter=max_iter, personalization=pers, weight=None
         )
@@ -60,7 +60,7 @@ def pagerank_networkx(
     ranks = np.zeros(num_nodes, dtype=np.float64)
     for node, score in scores_dict.items():
         ranks[node] = score
-    logger.info("%s finished in %.2fs (sum=%.6f)", method, elapsed, ranks.sum())
+    logger.info("%s terminé en %.2fs (somme=%.6f)", method, elapsed, ranks.sum())
     return LibraryPageRankResult(ranks=ranks, elapsed_sec=elapsed, method=method)
 
 
@@ -79,7 +79,7 @@ class PageRankComparison:
 
 def compare_pagerank(scratch_ranks: np.ndarray, library_result: LibraryPageRankResult,
                      scratch_time: float, top_k: int = 10) -> PageRankComparison:
-    """Compare two independent PageRank implementations quantitatively."""
+    """Compare quantitativement deux implémentations indépendantes de PageRank."""
     diff = np.abs(scratch_ranks - library_result.ranks)
     corr = float(spearmanr(scratch_ranks, library_result.ranks).statistic)
     overlap = len(

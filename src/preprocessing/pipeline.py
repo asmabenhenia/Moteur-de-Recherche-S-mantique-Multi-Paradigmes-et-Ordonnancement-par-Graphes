@@ -1,4 +1,4 @@
-"""End-to-end preprocessing orchestration -> ``processed_documents.parquet``."""
+"""Orchestration du prétraitement de bout en bout -> ``processed_documents.parquet``."""
 
 from __future__ import annotations
 
@@ -16,11 +16,11 @@ logger = get_logger(__name__)
 
 
 def preprocess_corpus(cfg: Config | None = None, use_spark: bool | None = None) -> pd.DataFrame:
-    """Clean, tokenize, lemmatize, extract n-grams and compute PMI collocations.
+    """Nettoyer, tokeniser, lemmatiser, extraire les n-grammes et calculer les collocations par PMI.
 
-    If ``use_spark`` is True (or auto in full mode when enabled in config),
-    cleaning/tokenization and n-gram counting run through PySpark; otherwise
-    the documented local mode is used.
+    Si ``use_spark`` vaut True (ou automatiquement en mode full lorsque l'option est
+    activée dans la configuration), le nettoyage/la tokenisation et le comptage des
+    n-grammes passent par PySpark ; sinon, le mode local documenté est utilisé.
     """
     cfg = cfg or load_config()
     docs = read_parquet(cfg.path("parquet_dir") / "documents.parquet")
@@ -50,7 +50,7 @@ def preprocess_corpus(cfg: Config | None = None, use_spark: bool | None = None) 
         ]
     ]
     write_parquet(out, cfg.path("parquet_dir") / "processed_documents.parquet")
-    logger.info("Saved processed_documents.parquet (%d rows)", len(out))
+    logger.info("Enregistrement de processed_documents.parquet (%d lignes)", len(out))
 
     collocations = compute_collocations(out["tokens"], cfg)
     save_collocations(collocations, cfg)

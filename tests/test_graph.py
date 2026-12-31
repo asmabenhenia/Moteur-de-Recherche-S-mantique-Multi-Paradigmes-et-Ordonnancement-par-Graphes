@@ -16,12 +16,12 @@ def test_pagerank_probability_normalisation(tiny_adj):
     assert res.converged
     assert res.ranks.sum() == pytest.approx(1.0, abs=1e-8)
     assert (res.ranks >= 0).all()
-    assert res.dangling_nodes == 1  # node 5 has no outgoing edges
+    assert res.dangling_nodes == 1  # le nœud 5 n'a pas d'arête sortante
     assert res.l1_errors[-1] < 1e-10
 
 
 def test_dangling_node_conserves_mass():
-    # Single isolated dangling node: all teleportation mass must go to it
+    # Nœud pendant isolé unique : toute la masse de téléportation doit lui être attribuée
     adj = sparse.csr_matrix((1, 1), dtype=np.float64)
     res = pagerank_power_iteration(adj, alpha=0.85, tol=1e-12, max_iter=20)
     assert res.ranks[0] == pytest.approx(1.0)
@@ -29,7 +29,7 @@ def test_dangling_node_conserves_mass():
 
 
 def test_spider_trap_does_not_collapse():
-    # Nodes 0 <-> 1 form a closed trap; teleportation keeps probability on nodes 2,3
+    # Les nœuds 0 <-> 1 forment un piège fermé ; la téléportation maintient une probabilité sur les nœuds 2,3
     src = np.array([0, 1], dtype=np.int64)
     dst = np.array([1, 0], dtype=np.int64)
     adj = sparse.csr_matrix((np.ones(2), (src, dst)), shape=(4, 4))
@@ -40,7 +40,7 @@ def test_spider_trap_does_not_collapse():
 
 
 def test_two_node_analytical_solution():
-    # 0 -> 1 only; 1 dangling. With alpha=0.5, v uniform:
+    # 0 -> 1 uniquement ; 1 pendant. Avec alpha=0.5, v uniforme :
     # r0 = 0.5*(r1/2) + 0.25 ; r1 = 0.5*(r0 + r1/2) + 0.25
     adj = sparse.csr_matrix(([1.0], ([0], [1])), shape=(2, 2))
     res = pagerank_power_iteration(adj, alpha=0.5, tol=1e-12, max_iter=200)

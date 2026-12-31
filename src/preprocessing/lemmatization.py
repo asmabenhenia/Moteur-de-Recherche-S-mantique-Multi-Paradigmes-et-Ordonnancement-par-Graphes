@@ -1,4 +1,4 @@
-"""WordNet lemmatization with caching for corpus-scale throughput."""
+"""Lemmatisation WordNet avec mise en cache pour un débit adapté à l'échelle du corpus."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ _LEMMATIZER = WordNetLemmatizer()
 
 @lru_cache(maxsize=200_000)
 def lemmatize_token(token: str) -> str:
-    """Lemmatize a single lowercase token using WordNet noun/verb/adjective rules."""
+    """Lemmatiser un unique jeton minuscule selon les règles nominales, verbales et adjectivales de WordNet."""
     t = token.strip().lower()
     if len(t) <= 2:
         return t

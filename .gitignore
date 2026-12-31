@@ -7,7 +7,7 @@ venv/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Data (large files downloaded by scripts)
+# Données et artefacts volumineux (téléchargés ou produits par les scripts)
 data/raw/
 data/processed/*.parquet
 data/processed/*.npy
@@ -15,7 +15,7 @@ data/parquet/
 models/
 indexes/
 
-# Keep reports and small metadata under version control
+# Conserver les rapports et métadonnées légères sous contrôle de version
 !data/processed/dataset_report.json
 !results/figures/.gitkeep
 !results/tables/.gitkeep

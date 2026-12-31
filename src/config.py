@@ -1,7 +1,8 @@
-"""Central configuration loader.
+"""Chargeur de configuration centralisé.
 
-All paths are resolved relative to the project root (parent of ``src/``), so the
-code never contains machine-specific absolute paths.
+Tous les chemins sont résolus par rapport à la racine du projet (répertoire parent
+de ``src/``), afin que le code ne contienne jamais de chemins absolus propres à
+une machine donnée.
 """
 
 from __future__ import annotations
@@ -41,11 +42,11 @@ _DEFAULT_CONFIG: dict[str, Any] = {
 
 
 class Config:
-    """Access layer over ``configs/config.yaml`` with environment overrides.
+    """Couche d'accès à ``configs/config.yaml`` avec surcharges par variables d'environnement.
 
-    Environment variables:
-        SEARCH_MODE: ``dev`` or ``full`` (overrides ``mode``).
-        SEARCH_CONFIG: optional path to an alternative YAML file.
+    Variables d'environnement :
+        SEARCH_MODE : ``dev`` ou ``full`` (surcharge ``mode``).
+        SEARCH_CONFIG : chemin optionnel vers un fichier YAML alternatif.
     """
 
     def __init__(self, config_path: Path | str | None = None, mode: str | None = None):
@@ -59,7 +60,7 @@ class Config:
 
         selected_mode = mode or os.environ.get("SEARCH_MODE") or self.data.get("mode", "dev")
         if selected_mode not in {"dev", "full"}:
-            raise ValueError(f"mode must be 'dev' or 'full', got {selected_mode!r}")
+            raise ValueError(f"mode doit valoir 'dev' ou 'full', reçu {selected_mode!r}")
         self.mode = selected_mode
         self.data["mode"] = selected_mode
         self._resolve_paths()
@@ -74,7 +75,7 @@ class Config:
             self.paths.setdefault(name, PROJECT_ROOT / "data" / name if name.startswith("data") else PROJECT_ROOT / name)
 
     def get(self, dotted_key: str, default: Any = None) -> Any:
-        """Fetch a nested value using dot notation, e.g. ``graph.alpha``."""
+        """Récupérer une valeur imbriquée à l'aide de la notation par points, par exemple ``graph.alpha``."""
         node: Any = self.data
         for part in dotted_key.split("."):
             if not isinstance(node, dict) or part not in node:
@@ -83,9 +84,9 @@ class Config:
         return node
 
     def path(self, key: str) -> Path:
-        """Return a resolved project path by its short key."""
+        """Renvoyer un chemin résolu du projet à partir de sa clé courte."""
         if key not in self.paths:
-            raise KeyError(f"Unknown path key: {key!r}")
+            raise KeyError(f"Clé de chemin inconnue : {key!r}")
         return self.paths[key]
 
     def ensure_dirs(self) -> None:
@@ -103,7 +104,7 @@ class Config:
             directory.mkdir(parents=True, exist_ok=True)
 
     def load_queries(self) -> list[dict[str, str]]:
-        """Load the ten benchmark queries from ``configs/queries.json``."""
+        """Charger les dix requêtes du jeu d'évaluation depuis ``configs/queries.json``."""
         with self.path("queries_file").open("r", encoding="utf-8") as fh:
             return json.load(fh)
 

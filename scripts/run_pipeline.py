@@ -85,7 +85,7 @@ def stage_embeddings(cfg: Config, methods: list[str]) -> dict:
     tokens = docs["tokens"].tolist()
     results = {}
     for method in methods:
-        logger.info("Building embeddings for method=%s", method)
+        logger.info("Construction des plongements pour method=%s", method)
         if method == "lsa":
             model, emb = build_lsa(cfg, texts)
         elif method == "fasttext":
@@ -93,9 +93,9 @@ def stage_embeddings(cfg: Config, methods: list[str]) -> dict:
         elif method == "transformer":
             model, emb = build_transformer(cfg, raw_titles_abstracts)
         else:
-            raise ValueError(f"Unknown method: {method}")
+            raise ValueError(f"Méthode inconnue : {method}")
         results[method] = embed_stats_dict(cfg, method, model, emb)
-        logger.info("Stats %s: %s", method, results[method])
+        logger.info("Statistiques %s : %s", method, results[method])
     return results
 
 
@@ -130,17 +130,17 @@ def stage_graph(cfg: Config, with_library: bool = True) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run OGBN-Arxiv pipeline stages")
+    parser = argparse.ArgumentParser(description="Exécuter les étapes du pipeline OGBN-Arxiv")
     parser.add_argument("--mode", choices=["dev", "full"], default=None)
     parser.add_argument("--stage", choices=STAGES, default="all")
     parser.add_argument("--methods", nargs="+", default=["lsa", "fasttext", "transformer"])
-    parser.add_argument("--no-library-pr", action="store_true", help="Skip NetworkX cross-check (faster)")
+    parser.add_argument("--no-library-pr", action="store_true", help="Ignorer la vérification croisée avec NetworkX (plus rapide)")
     args = parser.parse_args()
     cfg = load_config(mode=args.mode)
     cfg.ensure_dirs()
     stages = STAGES[:-1] if args.stage == "all" else (args.stage,)
     for stage in stages:
-        logger.info("=== STAGE %s (mode=%s) ===", stage, cfg.mode)
+        logger.info("=== ÉTAPE %s (mode=%s) ===", stage, cfg.mode)
         if stage == "download":
             paths = download_all(cfg)
             result = {k: str(v) for k, v in paths.items()}

@@ -1,4 +1,4 @@
-"""Sentence Transformers (all-MiniLM-L6-v2) batched corpus and query encoding."""
+"""Encodage par lots du corpus et des requêtes avec Sentence Transformers (all-MiniLM-L6-v2)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 
 
 class TransformerEncoder:
-    """Dense sentence encoder using a configurable SentenceTransformer model."""
+    """Encodeur dense de phrases utilisant un modèle SentenceTransformer configurable."""
 
     def __init__(self, cfg: Config | None = None):
         self.cfg = cfg or load_config()
@@ -26,7 +26,7 @@ class TransformerEncoder:
         self.model = None
         self.embeddings: np.ndarray | None = None
         self.dim: int = 0
-        self.training_sec = 0.0   # no training: pretrained model
+        self.training_sec = 0.0   # aucun entraînement : modèle préentraîné
         self.encoding_sec = 0.0
 
     def _load_model(self) -> None:
@@ -42,10 +42,10 @@ class TransformerEncoder:
             if hasattr(self.model, "max_seq_length"):
                 self.model.max_seq_length = max_seq_length
             self.dim = int(self.model.get_sentence_embedding_dimension())
-            logger.info("Loaded SentenceTransformer %s (dim=%d, device=%s)", self.model_name, self.dim, device)
+            logger.info("Modèle SentenceTransformer %s chargé (dim=%d, périphérique=%s)", self.model_name, self.dim, device)
 
     def encode_corpus(self, texts: Sequence[str], chunk_size: int = 8192) -> np.ndarray:
-        """Encode texts in bounded chunks and batches; vectors are L2-normalised."""
+        """Encode les textes par tranches et lots de taille bornée ; les vecteurs sont normalisés selon la norme L2."""
         self._load_model()
         start = time.perf_counter()
         all_vecs: list[np.ndarray] = []
@@ -61,7 +61,7 @@ class TransformerEncoder:
             all_vecs.append(np.asarray(vecs, dtype=np.float32))
         self.embeddings = np.vstack(all_vecs).astype(np.float32)
         self.encoding_sec = time.perf_counter() - start
-        logger.info("Encoded %d texts in %.2fs", len(texts), self.encoding_sec)
+        logger.info("%d textes encodés en %.2fs", len(texts), self.encoding_sec)
         return self.embeddings
 
     def encode_query(self, query: str) -> np.ndarray:

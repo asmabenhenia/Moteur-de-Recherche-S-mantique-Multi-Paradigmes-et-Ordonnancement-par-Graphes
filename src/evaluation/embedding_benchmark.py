@@ -73,7 +73,7 @@ def run_embedding_benchmark(cfg: Config | None = None, top_k: int = 10) -> dict:
     figures_dir.mkdir(parents=True, exist_ok=True)
     table.to_csv(tables_dir / "exp1_embedding_comparison.csv", index=False)
 
-    # Top-10 overlap (Jaccard) between method pairs across queries
+    # Chevauchement Top-10 (Jaccard) entre paires de méthodes sur l'ensemble des requêtes
     overlap = []
     for a, b in (("lsa", "fasttext"), ("lsa", "transformer"), ("fasttext", "transformer")):
         vals = []
@@ -84,16 +84,16 @@ def run_embedding_benchmark(cfg: Config | None = None, top_k: int = 10) -> dict:
     pd.DataFrame(overlap).to_csv(tables_dir / "exp1_top10_overlap.csv", index=False)
 
     _plot_bar(
-        table, "method", "training_sec", "Training + encoding time (s)",
-        "Experiment 1 — Build time by embedding family", figures_dir / "exp1_training_time.png",
+        table, "method", "training_sec", "Temps d'entraînement + d'encodage (s)",
+        "Expérience 1 — Temps de construction par famille de plongements", figures_dir / "exp1_training_time.png",
     )
     _plot_bar(
-        table, "method", "avg_query_ms", "Average query inference (ms)",
-        "Experiment 1 — Average query latency", figures_dir / "exp1_query_latency.png",
+        table, "method", "avg_query_ms", "Inférence moyenne par requête (ms)",
+        "Expérience 1 — Latence moyenne des requêtes", figures_dir / "exp1_query_latency.png",
     )
     _plot_bar(
-        table, "method", "index_size_mb", "Index size (MB)",
-        "Experiment 1 — Saved index size", figures_dir / "exp1_index_size.png",
+        table, "method", "index_size_mb", "Taille de l'index (Mo)",
+        "Expérience 1 — Taille de l'index enregistré", figures_dir / "exp1_index_size.png",
     )
 
     write_json(

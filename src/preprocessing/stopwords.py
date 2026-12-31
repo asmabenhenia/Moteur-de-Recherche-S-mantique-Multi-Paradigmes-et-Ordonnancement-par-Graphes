@@ -1,4 +1,4 @@
-"""Stop-word lists for scientific abstracts."""
+"""Listes de mots vides pour les résumés scientifiques."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from typing import Iterable
 try:
     from nltk.corpus import stopwords as nltk_stopwords
 except LookupError as exc:  # pragma: no cover
-    raise RuntimeError("NLTK stopwords corpus missing; run scripts/setup_environment.py") from exc
+    raise RuntimeError("Corpus NLTK stopwords manquant ; exécuter scripts/setup_environment.py") from exc
 
-# Domain-neutral academic boilerplate that carries little semantic signal.
+# Formules académiques neutres du domaine, porteuses de peu d'information sémantique.
 SCIENTIFIC_STOPWORDS: frozenset[str] = frozenset(
     {
         "arxiv", "paper", "papers", "study", "studies", "article", "abstract",
@@ -25,12 +25,12 @@ SCIENTIFIC_STOPWORDS: frozenset[str] = frozenset(
     }
 )
 
-# Negations and quantifiers are kept because they can flip meaning.
+# Les négations et quantificateurs sont conservés car ils peuvent inverser le sens.
 KEEP_TOKENS: frozenset[str] = frozenset({"not", "no", "none", "without", "nor", "neither", "both"})
 
 
 def get_stopwords(include_scientific: bool = True, extra: Iterable[str] = ()) -> set[str]:
-    """Return English NLTK stop-words plus optional scientific boilerplate."""
+    """Renvoyer les mots vides anglais NLTK ainsi que, optionnellement, les formules académiques."""
     words = set(nltk_stopwords.words("english")) - KEEP_TOKENS
     if include_scientific:
         words |= set(SCIENTIFIC_STOPWORDS)

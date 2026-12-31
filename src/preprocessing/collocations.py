@@ -1,12 +1,12 @@
-"""Collocation detection with Pointwise Mutual Information (PMI).
+"""Détection de collocations par information mutuelle ponctuelle (PMI).
 
 PMI(w1, w2) = log( P(w1, w2) / (P(w1) * P(w2)) )
 
-Probabilities are estimated from corpus counts:
+Les probabilités sont estimées à partir des effectifs du corpus :
     P(w)       = C(w)  / N_unigrams
     P(w1, w2)  = C(w1, w2) / N_bigrams
-Rare pairs (below ``min_pmi_count``) are excluded to avoid inflated PMI on
-singleton coincidences.
+Les paires rares (en dessous de ``min_pmi_count``) sont exclues afin d'éviter une
+PMI gonflée par des coïncidences isolées.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def count_ngrams_local(token_lists: Iterable[Sequence[str]], n: int) -> Counter:
 
 
 def count_ngrams_spark(spark, token_lists: Iterable[Sequence[str]], n: int) -> Counter:
-    """Distributed n-gram counting via Spark RDD flatMap + reduceByKey."""
+    """Comptage distribué des n-grammes via Spark RDD flatMap + reduceByKey."""
     rdd = spark.sparkContext.parallelize(list(token_lists))
     if n == 1:
         pairs = rdd.flatMap(lambda toks: [(tok, 1) for tok in toks])
@@ -52,11 +52,11 @@ def compute_pmi(
     n: int = 2,
     min_count: int = 5,
 ) -> pd.DataFrame:
-    """Compute PMI and PPMI for an n-gram count table.
+    """Calculer la PMI et la PPMI pour une table d'effectifs de n-grammes.
 
-    For n > 2 the numerator probability is the observed n-gram frequency and
-    the denominator is the product of its unigram marginals (a standard
-    approximation for higher-order collocations).
+    Pour n > 2, la probabilité au numérateur est la fréquence observée du n-gramme
+    et le dénominateur est le produit de ses marginales d'unigrammes (approximation
+    standard pour les collocations d'ordre supérieur).
     """
     n_unigrams = sum(unigram_counts.values())
     n_ngrams = sum(ngram_counts.values())
@@ -88,7 +88,7 @@ def compute_collocations(
     cfg: Config,
     spark=None,
 ) -> dict[str, pd.DataFrame]:
-    """Return unigram counts, bigram PMI, and trigram PMI tables."""
+    """Renvoyer les tables d'effectifs des unigrammes, la PMI des bigrammes et la PMI des trigrammes."""
     token_lists = list(token_lists)
     counter_fn = count_ngrams_spark if spark is not None else count_ngrams_local
     uni = counter_fn(token_lists, 1)
@@ -101,7 +101,7 @@ def compute_collocations(
     bigram_df = compute_pmi(bi, uni, n=2, min_count=cfg.get("preprocessing.min_pmi_count", 5))
     trigram_df = compute_pmi(tri, uni, n=3, min_count=cfg.get("preprocessing.min_trigram_count", 3))
     logger.info(
-        "Collocations: %d unigrams, %d bigrams (PMI>=count), %d trigrams (PMI>=count)",
+        "Collocations : %d unigrammes, %d bigrammes (PMI>=count), %d trigrammes (PMI>=count)",
         len(unigram_df), len(bigram_df), len(trigram_df),
     )
     return {"unigrams": unigram_df, "bigrams_pmi": bigram_df, "trigrams_pmi": trigram_df}

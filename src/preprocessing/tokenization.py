@@ -1,4 +1,4 @@
-"""Regex tokenization and bigram/trigram extraction."""
+"""Tokenisation par expressions régulières et extraction de bigrammes/trigrammes."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def tokenize(
     stopwords: set[str] | None = None,
     remove_stops: bool = True,
 ) -> list[str]:
-    """Tokenize normalized text into lowercase alphanumeric tokens."""
+    """Tokeniser un texte normalisé en jetons alphanumériques minuscules."""
     if not text:
         return []
     raw = _TOKEN_RE.findall(str(text).lower())
@@ -35,17 +35,17 @@ def tokenize(
 
 
 def extract_ngrams(tokens: Sequence[str], n: int) -> list[tuple[str, ...]]:
-    """Extract contiguous n-grams from a token sequence."""
+    """Extraire les n-grammes contigus d'une séquence de jetons."""
     if n < 1 or len(tokens) < n:
         return []
     return [tuple(tokens[i : i + n]) for i in range(len(tokens) - n + 1)]
 
 
 def tokenize_dataframe(df, cfg: Config, text_column: str = "clean_text"):
-    """Tokenize a pandas DataFrame or a Spark DataFrame.
+    """Tokeniser un DataFrame pandas ou un DataFrame Spark.
 
-    For pandas the result is a list-of-strings column ``tokens``.
-    For Spark, tokenization occurs in a Python UDF before collecting to pandas.
+    Pour pandas, le résultat est une colonne ``tokens`` de listes de chaînes.
+    Pour Spark, la tokenisation est effectuée dans une UDF Python avant collecte vers pandas.
     """
     min_len = cfg.get("preprocessing.min_token_len", 2)
     max_len = cfg.get("preprocessing.max_token_len", 40)
@@ -54,7 +54,7 @@ def tokenize_dataframe(df, cfg: Config, text_column: str = "clean_text"):
     def _tok(text: str) -> list[str]:
         return tokenize(text or "", min_len=min_len, max_len=max_len, stopwords=stop)
 
-    if hasattr(df, "rdd"):  # PySpark DataFrame
+    if hasattr(df, "rdd"):  # DataFrame PySpark
         from pyspark.sql import functions as F
         from pyspark.sql.types import ArrayType, StringType
 

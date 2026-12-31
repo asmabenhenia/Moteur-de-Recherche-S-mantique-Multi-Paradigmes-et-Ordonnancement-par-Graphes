@@ -1,11 +1,12 @@
-"""Integrate graph nodes, official ID mapping, and paper text into Parquet datasets.
+"""Intégration des nœuds du graphe, de la correspondance officielle des identifiants
+et des textes des articles dans des jeux de données Parquet.
 
-Workflow:
-    1. Load graph (OGBN-Arxiv) + official ``nodeidx2paperid.csv.gz`` map.
-    2. Load ``titleabs.tsv.gz``.
-    3. Join on ``paper_id`` (explicit, validated; never positional).
-    4. Report unmatched IDs and invalid references.
-    5. Write initial Parquet/NumPy datasets and ``dataset_report.json``.
+Processus :
+    1. Charger le graphe (OGBN-Arxiv) et la correspondance officielle ``nodeidx2paperid.csv.gz``.
+    2. Charger ``titleabs.tsv.gz``.
+    3. Effectuer une jointure sur ``paper_id`` (explicite, validée ; jamais positionnelle).
+    4. Signaler les identifiants non appariés et les références invalides.
+    5. Écrire les jeux de données Parquet/NumPy initiaux et ``dataset_report.json``.
 """
 
 from __future__ import annotations
@@ -28,18 +29,18 @@ logger = get_logger(__name__)
 
 
 def build_integrated_tables(cfg: Config, graph: GraphData, text_df: pd.DataFrame) -> dict[str, Any]:
-    """Join graph nodes to text via the official paper-ID mapping."""
+    """Joindre les nœuds du graphe aux textes via la correspondance officielle des paper_id."""
     mapping = graph.mapping.copy()
     merged = mapping.merge(text_df, on="paper_id", how="left", validate="one_to_one", indicator=True)
     matched = merged[merged["_merge"] == "both"].copy()
     logger.info(
-        "ID join: mapping=%d, text=%d, matched=%d, graph-only(missing text)=%d",
+        "Jointure par identifiant : correspondance=%d, texte=%d, appariés=%d, présents uniquement dans le graphe (texte manquant)=%d",
         len(mapping), len(text_df), len(matched), int((merged["_merge"] == "left_only").sum()),
     )
     if len(matched) < cfg.get("dataset.min_matched_documents", 100000):
         raise RuntimeError(
-            f"Only {len(matched)} matched documents; minimum required is "
-            f"{cfg.get('dataset.min_matched_documents', 100000)}. Aborting to prevent silent data loss."
+            f"Seuls {len(matched)} documents appariés ; le minimum requis est "
+            f"{cfg.get('dataset.min_matched_documents', 100000)}. Interruption afin d'éviter une perte silencieuse de données."
         )
 
     node_ids = matched["node_id"].to_numpy(dtype=np.int64)
@@ -71,7 +72,7 @@ def build_integrated_tables(cfg: Config, graph: GraphData, text_df: pd.DataFrame
     )
     invalid_count = int((~valid).sum())
     if invalid_count:
-        logger.warning("Removing %d invalid edge references", invalid_count)
+        logger.warning("Suppression de %d références d'arêtes invalides", invalid_count)
         edges = edges[valid].reset_index(drop=True)
 
     full_stats = {
@@ -94,7 +95,7 @@ def build_integrated_tables(cfg: Config, graph: GraphData, text_df: pd.DataFrame
 
 
 def select_mode_subset(cfg: Config, tables: dict[str, Any]) -> dict[str, Any]:
-    """In dev mode, select a deterministic subset of documents and induced edges."""
+    """En mode dev, sélectionner un sous-ensemble déterministe de documents et les arêtes induites."""
     documents = tables["documents"]
     edges = tables["edges"]
     if cfg.is_full:
@@ -109,12 +110,12 @@ def select_mode_subset(cfg: Config, tables: dict[str, Any]) -> dict[str, Any]:
         sub_edges = edges[mask].reset_index(drop=True)
     else:
         sub_edges = edges
-    logger.info("DEV subset: %d documents, %d edges (from %d / %d)", len(sampled), len(sub_edges), len(documents), len(edges))
+    logger.info("Sous-ensemble DEV : %d documents, %d arêtes (sur %d / %d)", len(sampled), len(sub_edges), len(documents), len(edges))
     return {**tables, "documents": sampled, "edges": sub_edges}
 
 
 def write_artifacts(cfg: Config, graph: GraphData, tables: dict[str, Any], text_df: pd.DataFrame) -> dict[str, Any]:
-    """Persist Parquet tables and NumPy arrays required by downstream modules."""
+    """Enregistrer les tables Parquet et les tableaux NumPy requis par les modules en aval."""
     parquet_dir = cfg.path("parquet_dir")
     processed_dir = cfg.path("processed_dir")
     parquet_dir.mkdir(parents=True, exist_ok=True)
@@ -157,7 +158,7 @@ def run_integration(cfg: Config | None = None, download: bool = True) -> dict[st
     tables = build_integrated_tables(cfg, graph, text_df)
     subset = select_mode_subset(cfg, tables)
     report = write_artifacts(cfg, graph, subset, text_df)
-    logger.info("Integration complete in %s mode", cfg.mode)
+    logger.info("Intégration terminée en mode %s", cfg.mode)
     return report
 
 

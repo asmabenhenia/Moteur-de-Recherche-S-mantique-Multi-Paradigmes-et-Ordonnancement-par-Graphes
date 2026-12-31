@@ -1,13 +1,13 @@
-"""Hybrid scoring implementing the professor's formula with documented calibration.
+"""Scoring hybride implémentant la formule du professeur avec étalonnage documenté.
 
-Original formula:
+Formule originale :
     Score(q,d) = lambda1 * Sim_Dense(q,d) + lambda2 * Score_BM25(q,d)
                  + lambda3 * log(PageRank(d))
 
-Implemented scores:
-    raw_formula_score = lambda1*Sim + lambda2*BM25 + lambda3*log(PR)   (verbatim)
+Scores calculés :
+    raw_formula_score = lambda1*Sim + lambda2*BM25 + lambda3*log(PR)   (à l'identique)
     final_score       = lambda1*norm(Sim) + lambda2*norm(BM25)
-                        + lambda3*norm(log(PR))                         (calibrated)
+                        + lambda3*norm(log(PR))                         (calibré)
 """
 
 from __future__ import annotations
@@ -36,16 +36,16 @@ def compute_hybrid_ranking(
     normalization: str = "minmax",
     log_eps: float = 1.0e-300,
 ) -> pd.DataFrame:
-    """Add calibrated and raw hybrid scores and sort descending by ``final_score``.
+    """Ajoute les scores hybrides calibré et brut, puis trie par ``final_score`` décroissant.
 
-    ``candidate_df`` must contain ``semantic_similarity``, ``bm25_score`` and
-    ``pagerank_score`` columns.
+    ``candidate_df`` doit contenir les colonnes ``semantic_similarity``, ``bm25_score``
+    et ``pagerank_score``.
     """
     weights = weights or HybridWeights()
     if any(w < 0 for w in (weights.lambda1, weights.lambda2, weights.lambda3)):
-        raise ValueError("Lambda weights must be non-negative")
+        raise ValueError("Les poids lambda doivent être non négatifs")
     if weights.lambda1 + weights.lambda2 + weights.lambda3 <= 0:
-        raise ValueError("At least one lambda weight must be positive")
+        raise ValueError("Au moins un poids lambda doit être positif")
 
     dense = candidate_df["semantic_similarity"].to_numpy(dtype=np.float64)
     bm25 = candidate_df["bm25_score"].to_numpy(dtype=np.float64)
@@ -70,5 +70,5 @@ def compute_hybrid_ranking(
 
 
 def rank_by_component(candidate_df: pd.DataFrame, component: str, top_k: int = 10) -> pd.DataFrame:
-    """Utility for experiments: sort candidates by one score component."""
+    """Utilitaire d'expérimentation : trie les candidats selon une composante de score."""
     return candidate_df.sort_values(component, ascending=False).head(top_k).reset_index(drop=True)

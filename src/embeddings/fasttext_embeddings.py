@@ -1,7 +1,8 @@
-"""Domain-specific Gensim FastText trained on the preprocessed scientific corpus.
+"""FastText Gensim spécifique au domaine, entraîné sur le corpus scientifique prétraité.
 
-Document vectors are IDF-weighted averages of token vectors (including
-subword-derived OOV vectors provided by FastText) and L2-normalised.
+Les vecteurs de documents sont des moyennes pondérées par l'IDF des vecteurs de
+tokens (y compris les vecteurs hors vocabulaire (OOV) dérivés des sous-mots fournis
+par FastText) et normalisés selon la norme L2.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ logger = get_logger(__name__)
 
 
 class FastTextDocumentEncoder:
-    """Train Gensim FastText and aggregate token vectors into document vectors."""
+    """Entraîne Gensim FastText et agrège les vecteurs de tokens en vecteurs de documents."""
 
     def __init__(self, cfg: Config | None = None):
         self.cfg = cfg or load_config()
@@ -52,7 +53,7 @@ class FastTextDocumentEncoder:
 
         sentences = [list(toks) for toks in token_lists if len(toks) > 0]
         if len(sentences) < 50:
-            raise ValueError("FastText training requires at least 50 non-empty documents")
+            raise ValueError("L'entraînement de FastText requiert au moins 50 documents non vides")
         self.idf = self._compute_idf(sentences)
         start = time.perf_counter()
         self.model = FastText(
@@ -69,14 +70,14 @@ class FastTextDocumentEncoder:
         self.training_sec = time.perf_counter() - start
         self.embeddings = self.encode_corpus(token_lists)
         logger.info(
-            "FastText trained: vocab=%d, dim=%d, training=%.2fs, encoding=%.2fs",
+            "FastText entraîné : vocab=%d, dim=%d, entraînement=%.2fs, encodage=%.2fs",
             len(self.model.wv), self.dim, self.training_sec, self.encoding_sec,
         )
         return self.embeddings
 
     def encode_tokens(self, tokens: Sequence[str]) -> np.ndarray:
         if self.model is None:
-            raise RuntimeError("FastText model must be fitted or loaded first")
+            raise RuntimeError("Le modèle FastText doit être ajusté ou chargé avant utilisation")
         vec = np.zeros(self.dim, dtype=np.float32)
         wv = self.model.wv
         total_weight = 0.0

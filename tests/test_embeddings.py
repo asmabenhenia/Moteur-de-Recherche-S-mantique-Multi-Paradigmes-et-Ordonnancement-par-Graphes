@@ -29,7 +29,7 @@ def test_lsa_dimension_and_normalisation(tiny_cfg, tiny_texts):
 
 
 def test_fasttext_trains_domain_vectors(tiny_cfg, tiny_tokens):
-    # Repeat tokens so FastText learns a genuine non-trivial vocabulary
+    # Répéter les jetons afin que FastText apprenne un vocabulaire réellement non trivial
     corpus = tiny_tokens * 12
     encoder = FastTextDocumentEncoder(tiny_cfg)
     emb = encoder.fit(corpus)
@@ -41,7 +41,7 @@ def test_fasttext_trains_domain_vectors(tiny_cfg, tiny_tokens):
 
 
 def test_transformer_encoding_batching(monkeypatch, tiny_cfg):
-    """Test batching/normalisation logic with a deterministic stub model."""
+    """Teste la logique de découpage par lots et de normalisation avec un modèle factice déterministe."""
     dim = 8
 
     class _StubModel:
@@ -74,7 +74,7 @@ def test_faiss_index_valid_doc_ids(tiny_cfg, index_type, tmp_path):
     emb = _normalised_vectors(60, 8)
     node_ids = np.arange(100, 160)
     index = FaissIndex(tiny_cfg, index_type=index_type)
-    # IVFPQ falls back on small corpora by design; verify the recorded type.
+    # IVFPQ retombe sur un autre type par conception pour les petits corpus ; vérifier le type enregistré.
     index.build(emb, node_ids)
     assert index.index_type in {"Flat", "HNSW32", "IVFPQ"}
     found, scores = index.search(emb[0], top_k=5)

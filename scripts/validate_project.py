@@ -75,7 +75,7 @@ def validate(mode: str | None = None) -> dict:
     out_path = cfg.path("logs_dir") / "validation_report.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    logger.info("Validation: %d/%d checks passed; report=%s", passed, len(checks), out_path)
+    logger.info("Validation : %d/%d vérifications réussies ; rapport=%s", passed, len(checks), out_path)
     return out
 
 

@@ -1,8 +1,8 @@
-"""Parse the official OGBN-Arxiv ``titleabs.tsv.gz`` title/abstract mapping.
+"""Analyse du fichier officiel ``titleabs.tsv.gz`` de correspondance titres/résumés d'OGBN-Arxiv.
 
-The official file has three tab-separated columns:
+Le fichier officiel comporte trois colonnes séparées par des tabulations :
     paper id <TAB> title <TAB> abstract
-The first line may or may not be a header; both cases are handled explicitly.
+La première ligne peut être ou non une ligne d'en-tête ; les deux cas sont traités explicitement.
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ logger = get_logger(__name__)
 
 
 def _open_text_stream(path: Path | str) -> IO[str]:
-    """Open the official archive, transparently handling its TAR-inside-GZIP format.
+    """Ouvrir l'archive officielle en gérant de façon transparente son format TAR-dans-GZIP.
 
-    The official ``titleabs.tsv.gz`` from SNAP is a gzip-compressed TAR archive
-    containing ``titleabs.tsv`` (plain TSV, no header). Plain gzip TSV files are
-    also supported.
+    Le fichier ``titleabs.tsv.gz`` officiel de SNAP est une archive TAR compressée
+    par gzip contenant ``titleabs.tsv`` (TSV brut, sans en-tête). Les fichiers TSV
+    simplement compressés par gzip sont également pris en charge.
     """
     path = Path(path)
     if tarfile.is_tarfile(path):
@@ -36,17 +36,17 @@ def _open_text_stream(path: Path | str) -> IO[str]:
         if not members:
             raise ValueError(f"No .tsv member found inside {path}")
         member = next((m for m in members if "titleabs" in m.name), members[0])
-        logger.info("Reading TAR member %s (%d bytes) from %s", member.name, member.size, path.name)
+        logger.info("Lecture du membre TAR %s (%d octets) depuis %s", member.name, member.size, path.name)
         extracted = tar.extractfile(member)
         if extracted is None:
-            raise IOError(f"Could not extract {member.name} from {path}")
-        # Wrap tar stream so it remains alive while csv.reader consumes it
+            raise IOError(f"Impossible d'extraire {member.name} de {path}")
+        # Envelopper le flux TAR afin qu'il reste ouvert pendant sa lecture par csv.reader
         return _TarTextStream(tar, io.TextIOWrapper(extracted, encoding="utf-8", errors="replace", newline=""))
     return gzip.open(path, "rt", encoding="utf-8", errors="replace", newline="")
 
 
 class _TarTextStream:
-    """Keep the tarfile handle alive for the lifetime of the inner text stream."""
+    """Maintenir le descripteur du fichier tar en vie pendant toute la durée du flux de texte interne."""
 
     def __init__(self, tar: tarfile.TarFile, inner: IO[str]):
         self._tar = tar
@@ -66,20 +66,22 @@ class _TarTextStream:
 
 
 def parse_titleabs(path: Path | str) -> pd.DataFrame:
-    """Stream-parse ``titleabs.tsv.gz`` into a DataFrame of string columns.
+    """Analyser ``titleabs.tsv.gz`` en flux pour obtenir un DataFrame de colonnes textuelles.
 
-    Schema verified against the official file: ``paper_id <TAB> title <TAB> abstract``
-    with no header row. Malformed rows are counted and reported, not silently dropped.
+    Schéma vérifié sur le fichier officiel : ``paper_id <TAB> title <TAB> abstract``
+    sans ligne d'en-tête. Les lignes mal formées sont comptabilisées et signalées,
+    jamais ignorées silencieusement.
     """
     path = Path(path)
     if not path.exists():
-        raise FileNotFoundError(f"Title/abstract archive not found: {path}")
+        raise FileNotFoundError(f"Archive des titres/résumés introuvable : {path}")
     rows: list[tuple[str, str, str]] = []
     malformed = 0
     fh = _open_text_stream(path)
     try:
-        # Rare NUL bytes appear inside abstracts in the official TSV; csv.reader
-        # rejects them, so replace them with spaces and count the occurrences.
+        # Des octets NUL apparaissent rarement dans les résumés du TSV officiel ;
+        # csv.reader les rejette, nous les remplaçons donc par des espaces en
+        # comptabilisant les occurrences.
         sanitized = (line.replace("\x00", " ") for line in iter(fh))
         reader = csv.reader(sanitized, delimiter="\t")
         first = True
@@ -87,7 +89,7 @@ def parse_titleabs(path: Path | str) -> pd.DataFrame:
             if first:
                 first = False
                 if fields and fields[0].strip().lower() in {"paper id", "paper_id", "id", "arxiv id"}:
-                    logger.info("Detected header row: %s", fields)
+                    logger.info("Ligne d'en-tête détectée : %s", fields)
                     continue
             if len(fields) < 3:
                 malformed += 1
@@ -102,11 +104,11 @@ def parse_titleabs(path: Path | str) -> pd.DataFrame:
     df = pd.DataFrame(rows, columns=["paper_id", "title", "abstract"])
     df["paper_id"] = df["paper_id"].astype(str)
     logger.info(
-        "Parsed %s: %d rows, %d malformed rows, %d duplicate paper_ids",
+        "Analyse de %s : %d lignes, %d lignes mal formées, %d paper_ids dupliqués",
         path.name, len(df), malformed, int(df["paper_id"].duplicated().sum()),
     )
     if malformed:
-        logger.warning("%d malformed lines skipped (too few tab-separated fields)", malformed)
+        logger.warning("%d lignes mal formées ignorées (trop peu de champs séparés par des tabulations)", malformed)
     return df
 
 

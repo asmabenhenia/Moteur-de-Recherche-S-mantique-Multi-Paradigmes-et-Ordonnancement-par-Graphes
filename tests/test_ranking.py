@@ -43,7 +43,7 @@ def test_calibration_and_hybrid_sorted():
     assert "raw_formula_score" in ranked.columns
     expected = 0.5 * ranked["dense_norm"] + 0.3 * ranked["bm25_norm"] + 0.2 * ranked["log_pr_norm"]
     np.testing.assert_allclose(ranked["final_score"], expected)
-    # Setting lambda3=0 must remove the graph contribution
+    # Fixer lambda3=0 doit supprimer la contribution du graphe
     sem_only = compute_hybrid_ranking(candidates, weights=HybridWeights(1.0, 0.0, 0.0))
     assert sem_only["node_id"].iloc[0] == 2
 

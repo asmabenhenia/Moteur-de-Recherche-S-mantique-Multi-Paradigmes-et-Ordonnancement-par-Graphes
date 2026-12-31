@@ -103,14 +103,17 @@ def run_pagerank_impact(cfg: Config | None = None, method: str = "transformer", 
         "summary": summary.to_dict("records"),
         "mean_rank_in_A_of_BC_results": movement,
         "interpretation": (
-            "All values are measured graph statistics of the retrieved Top-10 papers, not human "
-            "relevance judgments. Compared with A (lambda3=0), B (Global PageRank) raises mean "
-            "in-degree and mean Global PageRank by promoting more-cited papers; C (Personalized "
-            "PageRank) uses a query-conditioned teleportation vector, so its absolute PageRank "
-            "scale is not numerically comparable with A/B and should be interpreted through rank "
-            "movement and in-degree instead. 'mean_rank_in_A_of_BC_results' reports the mean "
-            "position in A's Top-10 of papers returned by B/C (higher = stronger reranking). "
-            "No paper is labelled foundational without supporting observed in-degree/PageRank."
+            "Toutes les valeurs sont des statistiques de graphe mesurées sur les articles du "
+            "Top-10 renvoyés, et non des jugements de pertinence humains. Par rapport à A "
+            "(lambda3=0), B (PageRank global) augmente le degré entrant moyen et le PageRank "
+            "global moyen en favorisant les articles les plus cités ; C (PageRank personnalisé) "
+            "utilise un vecteur de téléportation conditionné par la requête, si bien que son "
+            "échelle absolue de PageRank n'est pas numériquement comparable à celle de A/B et "
+            "doit être interprétée à travers le déplacement des rangs et le degré entrant. "
+            "'mean_rank_in_A_of_BC_results' rapporte la position moyenne, dans le Top-10 de A, "
+            "des articles renvoyés par B/C (une valeur plus élevée = un réclassement plus fort). "
+            "Aucun article n'est qualifié de fondamental sans statistiques observées de degré "
+            "entrant/PageRank à l'appui."
         ),
         "top10_per_query": per_query,
     }

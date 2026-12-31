@@ -44,7 +44,7 @@ def installed_version(package: str) -> str | None:
 
 def install_requirements() -> None:
     cmd = [sys.executable, "-m", "pip", "install", "-r", str(REQUIREMENTS), "--disable-pip-version-check"]
-    print("Running:", " ".join(cmd))
+    print("Exécution :", " ".join(cmd))
     subprocess.run(cmd, check=True, cwd=str(PROJECT_ROOT))
 
 
@@ -62,13 +62,14 @@ def download_nltk_data() -> dict[str, bool]:
 
 
 def verify_imports() -> dict[str, str | None]:
-    """Verify imports, importing torch BEFORE ogb.nodeproppred on Windows.
+    """Vérifie les importations, en important torch AVANT ogb.nodeproppred sous Windows.
 
-    On native Windows, numpy/scipy/sklearn loaded first can initialise an
-    incompatible OpenMP DLL, making ``import torch`` fail with WinError 1114
-    when triggered indirectly through ``ogb.nodeproppred.evaluate``.
+    Sous Windows natif, le chargement préalable de numpy/scipy/sklearn peut
+    initialiser une DLL OpenMP incompatible, ce qui fait échouer ``import torch``
+    avec WinError 1114 lorsque l'import est déclenché indirectement via
+    ``ogb.nodeproppred.evaluate``.
     """
-    import torch  # noqa: F401 - Windows DLL-order workaround
+    import torch  # noqa: F401 - contournement de l'ordre de chargement des DLL sous Windows
 
     results: dict[str, str | None] = {}
     modules = [
@@ -82,29 +83,29 @@ def verify_imports() -> dict[str, str | None]:
             __import__(name)
             results[name] = installed_version(name.split(".")[0]) or "ok"
         except Exception as exc:  # noqa: BLE001
-            results[name] = f"FAIL: {type(exc).__name__}: {exc}"
+            results[name] = f"ÉCHEC : {type(exc).__name__}: {exc}"
     return results
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify and install project dependencies")
-    parser.add_argument("--check", action="store_true", help="Only check, do not install")
-    parser.add_argument("--install-nltk", action="store_true", help="Download NLTK corpora")
+    parser = argparse.ArgumentParser(description="Vérifier et installer les dépendances du projet")
+    parser.add_argument("--check", action="store_true", help="Vérifier uniquement, sans installer")
+    parser.add_argument("--install-nltk", action="store_true", help="Télécharger les corpus NLTK")
     args = parser.parse_args()
 
     py_ok, py_info = check_python()
     print(py_info)
     missing = [p for p in REQUIRED_PACKAGES if installed_version(p) is None]
-    print("Missing packages:", missing or "none")
+    print("Paquets manquants :", missing or "aucun")
 
     if missing and not args.check:
         install_requirements()
     elif missing:
-        print("Run without --check to install missing packages.")
+        print("Exécutez sans --check pour installer les paquets manquants.")
 
     nltk_status = download_nltk_data() if (args.install_nltk or not args.check) else {}
     import_status = verify_imports()
-    failures = {k: v for k, v in import_status.items() if isinstance(v, str) and v.startswith("FAIL")}
+    failures = {k: v for k, v in import_status.items() if isinstance(v, str) and v.startswith("ÉCHEC")}
 
     report = {
         "python": py_info,
@@ -117,8 +118,8 @@ def main() -> int:
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("Import failures:", failures or "none")
-    print("Environment report:", REPORT_PATH)
+    print("Échecs d'importation :", failures or "aucun")
+    print("Rapport d'environnement :", REPORT_PATH)
     return 1 if (not py_ok or failures) else 0
 
 

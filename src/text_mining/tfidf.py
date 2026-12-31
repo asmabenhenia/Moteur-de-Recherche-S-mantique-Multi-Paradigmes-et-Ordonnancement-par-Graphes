@@ -1,4 +1,4 @@
-"""TF-IDF vectorization for documents and queries (scikit-learn sparse matrices)."""
+"""Vectorisation TF-IDF des documents et des requêtes (matrices creuses scikit-learn)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ logger = get_logger(__name__)
 
 
 class TfidfModel:
-    """Sparse TF-IDF model with document/query vectorization and keyword extraction."""
+    """Modèle TF-IDF creux avec vectorisation documents/requêtes et extraction de mots-clés."""
 
     def __init__(self, cfg: Config | None = None):
         self.cfg = cfg or load_config()
@@ -37,7 +37,7 @@ class TfidfModel:
 
     def fit_transform(self, texts: Sequence[str]) -> sparse.csr_matrix:
         self.matrix = self.vectorizer.fit_transform(texts).tocsr()
-        logger.info("TF-IDF matrix: %s, vocabulary=%d", self.matrix.shape, len(self.vocabulary))
+        logger.info("Matrice TF-IDF : %s, vocabulaire=%d", self.matrix.shape, len(self.vocabulary))
         return self.matrix
 
     def transform(self, texts: Sequence[str]) -> sparse.csr_matrix:
@@ -51,7 +51,7 @@ class TfidfModel:
         return self.vectorizer.vocabulary_
 
     def top_keywords(self, text: str, top_k: int = 5) -> list[tuple[str, float]]:
-        """Return the highest-weighted TF-IDF terms of a single document."""
+        """Renvoie les termes TF-IDF aux poids les plus élevés d'un document unique."""
         vec = self.transform([text])
         return self._top_terms_from_row(vec, top_k)
 
@@ -69,7 +69,7 @@ class TfidfModel:
     def keywords_for_corpus(
         self, texts: Sequence[str], node_ids: Sequence[int], top_k: int = 5
     ) -> pd.DataFrame:
-        """Compute TF-IDF top-k keywords for every document in batches."""
+        """Calcule les top-k mots-clés TF-IDF pour chaque document, par lots."""
         matrix = self.matrix if len(texts) == (self.matrix.shape[0] if self.matrix is not None else -1) else self.transform(texts)
         inverse = {idx: term for term, idx in self.vocabulary.items()}
         records = []

@@ -1,4 +1,4 @@
-"""Sparse directed citation graph construction from OGBN-Arxiv edges."""
+"""Construction du graphe de citations orienté et creux à partir des arêtes d'OGBN-Arxiv."""
 
 from __future__ import annotations
 
@@ -17,17 +17,17 @@ logger = get_logger(__name__)
 
 @dataclass
 class CitationGraph:
-    """Directed citation graph stored as sparse CSR matrices.
+    """Graphe de citations orienté stocké sous forme de matrices creuses CSR.
 
-    ``adj`` has ``adj[i, j] = 1`` iff paper ``i`` cites paper ``j``.
-    Because rank flows from citing papers to cited papers, the PageRank
-    transition uses ``Q = D_out^{-1} adj`` and ``Q.T @ r``.
+    ``adj`` vérifie ``adj[i, j] = 1`` si et seulement si l'article ``i`` cite l'article ``j``.
+    Le rang circulant des articles citants vers les articles cités, la transition
+    PageRank utilise ``Q = D_out^{-1} adj`` et ``Q.T @ r``.
     """
 
     num_nodes: int
     src: np.ndarray
     dst: np.ndarray
-    adj: sparse.csr_matrix        # src -> dst (i cites j)
+    adj: sparse.csr_matrix        # src -> dst (i cite j)
     in_degrees: np.ndarray
     out_degrees: np.ndarray
     invalid_references: int
@@ -38,7 +38,7 @@ class CitationGraph:
 
 
 def build_citation_graph(cfg: Config | None = None) -> CitationGraph:
-    """Load ``edges.parquet``, validate node bounds and build CSR adjacency."""
+    """Charge ``edges.parquet``, valide les bornes des nœuds et construit l'adjacence CSR."""
     cfg = cfg or load_config()
     edges = read_parquet(cfg.path("parquet_dir") / "edges.parquet")
     features_path = cfg.path("processed_dir") / "node_features.npy"
@@ -50,7 +50,7 @@ def build_citation_graph(cfg: Config | None = None) -> CitationGraph:
     valid = (src >= 0) & (src < num_nodes) & (dst >= 0) & (dst < num_nodes)
     invalid = int((~valid).sum())
     if invalid:
-        logger.warning("Dropping %d invalid edge references", invalid)
+        logger.warning("Suppression de %d références d'arêtes invalides", invalid)
     src, dst = src[valid], dst[valid]
 
     adj = sparse.csr_matrix(
@@ -59,7 +59,7 @@ def build_citation_graph(cfg: Config | None = None) -> CitationGraph:
         dtype=np.float64,
     )
     adj.sum_duplicates()
-    adj.data[:] = 1.0  # unweighted citation graph (documented choice)
+    adj.data[:] = 1.0  # graphe de citations non pondéré (choix documenté)
     out_degrees = np.asarray(adj.sum(axis=1)).ravel().astype(np.int64)
     in_degrees = np.asarray(adj.sum(axis=0)).ravel().astype(np.int64)
     graph = CitationGraph(
@@ -82,10 +82,10 @@ def build_citation_graph(cfg: Config | None = None) -> CitationGraph:
         "csr_memory_mb": round((adj.data.nbytes + adj.indices.nbytes + adj.indptr.nbytes) / 1e6, 2),
     }
     write_json(stats, cfg.path("processed_dir") / "graph_stats.json")
-    logger.info("Citation graph built: %s", stats)
+    logger.info("Graphe de citations construit : %s", stats)
     return graph
 
 
 if __name__ == "__main__":
     g = build_citation_graph()
-    print(f"nodes={g.num_nodes} edges={g.num_edges} dangling={(g.out_degrees == 0).sum()}")
+    print(f"nœuds={g.num_nodes} arêtes={g.num_edges} nœuds_pendants={(g.out_degrees == 0).sum()}")

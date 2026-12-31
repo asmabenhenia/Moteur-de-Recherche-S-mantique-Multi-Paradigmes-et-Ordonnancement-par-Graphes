@@ -1,14 +1,15 @@
-"""TextRank from scratch: word co-occurrence graph + PageRank keyword extraction.
+"""TextRank implémenté de zéro : graphe de co-occurrence des mots + extraction de mots-clés par PageRank.
 
-Algorithm (Mihalcea & Tarau, 2004):
-    1. Tokenize and clean document text.
-    2. Build an undirected weighted co-occurrence graph with a sliding window
-       of size ``W``; edge weight accumulates ``1 / distance``.
-    3. Apply PageRank power iteration to the word graph.
-    4. Sort words by stationary rank and return the top ``k`` as keywords.
+Algorithme (Mihalcea & Tarau, 2004) :
+    1. Tokeniser et nettoyer le texte du document.
+    2. Construire un graphe de co-occurrence non orienté et pondéré avec une fenêtre
+       glissante de taille ``W`` ; le poids d'une arête accumule ``1 / distance``.
+    3. Appliquer les itérations de puissance de PageRank au graphe de mots.
+    4. Trier les mots selon leur rang stationnaire et renvoyer les ``k`` premiers comme mots-clés.
 
-A PMI-based phrase promotion step is provided separately for multiword
-expression analysis (Experiment 3); it never replaces the core word ranking.
+Une étape de promotion des expressions à fort PMI est proposée séparément pour
+l'analyse des expressions multi-mots (expérience 3) ; elle ne remplace jamais le
+classement central des mots.
 """
 
 from __future__ import annotations
@@ -30,18 +31,18 @@ logger = get_logger(__name__)
 
 
 class TextRank:
-    """Weighted word co-occurrence graph + PageRank keyword ranker."""
+    """Graphe pondéré de co-occurrence des mots + classement des mots-clés par PageRank."""
 
     def __init__(self, window_size: int = 4, alpha: float = 0.85, tol: float = 1e-6, max_iter: int = 50):
         if window_size < 2:
-            raise ValueError("window_size must be >= 2")
+            raise ValueError("window_size doit être >= 2")
         self.window_size = window_size
         self.alpha = alpha
         self.tol = tol
         self.max_iter = max_iter
 
     def build_graph(self, tokens: Sequence[str]) -> tuple[list[str], sparse.csr_matrix]:
-        """Return vocabulary and symmetric weighted adjacency of co-occurrences."""
+        """Renvoie le vocabulaire et la matrice d'adjacence symétrique pondérée des co-occurrences."""
         vocab: dict[str, int] = {}
         weights: dict[tuple[int, int], float] = defaultdict(float)
         for i, token in enumerate(tokens):
@@ -64,7 +65,7 @@ class TextRank:
         return list(vocab.keys()), adj
 
     def rank(self, tokens: Sequence[str]) -> list[tuple[str, float]]:
-        """Return all words sorted by TextRank score (descending)."""
+        """Renvoie tous les mots triés par score TextRank (ordre décroissant)."""
         vocab, adj = self.build_graph(tokens)
         if not vocab:
             return []
@@ -88,7 +89,7 @@ def extract_pmi_phrases(
     pmi_trigrams: set[str] | None = None,
     max_phrases: int = 5,
 ) -> list[str]:
-    """Find high-PMI contiguous bigrams/trigrams in a document (for analysis)."""
+    """Repère les bigrammes/trigrammes contigus à fort PMI dans un document (pour analyse)."""
     if not pmi_bigrams and not pmi_trigrams:
         return []
     found: list[tuple[str, float]] = []
@@ -109,7 +110,7 @@ def extract_textrank_keywords(
     processed_df: pd.DataFrame | None = None,
     save: bool = True,
 ) -> pd.DataFrame:
-    """Compute top-5 TextRank keywords for every processed document."""
+    """Calcule les 5 premiers mots-clés TextRank pour chaque document traité."""
     cfg = cfg or load_config()
     if processed_df is None:
         processed_df = pd.read_parquet(cfg.path("parquet_dir") / "processed_documents.parquet")
@@ -142,7 +143,7 @@ def extract_textrank_keywords(
     df = pd.DataFrame(records)
     if save:
         write_parquet(df, cfg.path("parquet_dir") / "textrank_keywords.parquet")
-    logger.info("TextRank keywords computed for %d documents", len(df))
+    logger.info("Mots-clés TextRank calculés pour %d documents", len(df))
     return df
 
 

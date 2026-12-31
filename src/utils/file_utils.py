@@ -1,4 +1,4 @@
-"""File helpers: resumable downloads, atomic JSON, Parquet and SHA-256 checks."""
+"""Utilitaires de fichiers : téléchargements reprenables, JSON atomique, Parquet et contrôles SHA-256."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ logger = get_logger(__name__)
 
 
 def sha256(path: Path | str, chunk_bytes: int = 1024 * 1024) -> str:
-    """Compute SHA-256 of a file in streaming chunks."""
+    """Calculer l'empreinte SHA-256 d'un fichier par lecture en flux par blocs."""
     digest = hashlib.sha256()
     with Path(path).open("rb") as fh:
         for chunk in iter(lambda: fh.read(chunk_bytes), b""):
@@ -41,10 +41,11 @@ def download_file(
     max_retries: int = 3,
     force: bool = False,
 ) -> Path:
-    """Resumable download with ``.part`` checkpoint and retry logic.
+    """Téléchargement reprenable avec point de contrôle ``.part`` et logique de nouvelles tentatives.
 
-    If a valid ``.part`` file exists (and matches ``expected_size`` when known),
-    downloading resumes from that byte offset using HTTP ``Range``.
+    Si un fichier ``.part`` valide existe (et correspond à ``expected_size`` lorsque
+    celle-ci est connue), le téléchargement reprend à partir de cet offset en octets
+    à l'aide de l'en-tête HTTP ``Range``.
     """
     dest = Path(destination)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -53,9 +54,12 @@ def download_file(
     if dest.exists() and not force:
         size = dest.stat().st_size
         if expected_size is None or size == expected_size:
-            logger.info("Reusing existing file %s (%d bytes)", dest, size)
+            logger.info("Réutilisation du fichier existant %s (%d octets)", dest, size)
             return dest
-        logger.warning("Existing file %s has %d bytes, expected %d; re-downloading", dest, size, expected_size)
+        logger.warning(
+            "Le fichier existant %s fait %d octets, %d attendus ; nouveau téléchargement",
+            dest, size, expected_size,
+        )
         dest.unlink()
 
     for attempt in range(1, max_retries + 1):
@@ -73,46 +77,49 @@ def download_file(
                 mode = "ab" if resume_from and resp.status_code == 206 else "wb"
                 if mode == "wb":
                     resume_from = 0
-                logger.info("Downloading %s -> %s (attempt %d/%d, offset %d)", url, dest, attempt, max_retries, resume_from)
+                logger.info(
+                    "Téléchargement de %s -> %s (tentative %d/%d, offset %d)",
+                    url, dest, attempt, max_retries, resume_from,
+                )
                 with part.open(mode) as fh:
                     for chunk in resp.iter_content(chunk_size=chunk_bytes):
                         if chunk:
                             fh.write(chunk)
             downloaded = part.stat().st_size
             if expected_size is not None and downloaded != expected_size:
-                raise IOError(f"Incomplete download: {downloaded} bytes vs expected {expected_size}")
+                raise IOError(f"Téléchargement incomplet : {downloaded} octets au lieu de {expected_size} attendus")
             shutil.move(str(part), str(dest))
-            logger.info("Download complete: %s (%d bytes, sha256=%s)", dest, downloaded, sha256(dest)[:16])
+            logger.info("Téléchargement terminé : %s (%d octets, sha256=%s)", dest, downloaded, sha256(dest)[:16])
             return dest
-        except Exception as exc:  # noqa: BLE001 - retry network/IO errors with logging
-            logger.warning("Download attempt %d failed: %s", attempt, exc)
+        except Exception as exc:  # noqa: BLE001 - nouvelles tentatives sur les erreurs réseau/E/S avec journalisation
+            logger.warning("La tentative de téléchargement %d a échoué : %s", attempt, exc)
             if attempt == max_retries:
-                raise RuntimeError(f"Failed to download {url} after {max_retries} attempts") from exc
+                raise RuntimeError(f"Échec du téléchargement de {url} après {max_retries} tentatives") from exc
             time.sleep(2 * attempt)
-    raise RuntimeError("Unreachable")
+    raise RuntimeError("Chemin inatteignable")
 
 
 def extract_zip(zip_path: Path | str, destination: Path | str, force: bool = False) -> Path:
-    """Extract a ZIP archive, verifying integrity via ``ZipFile.testzip``."""
+    """Extraire une archive ZIP en vérifiant son intégrité via ``ZipFile.testzip``."""
     src = Path(zip_path)
     out = Path(destination)
     out.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(src, "r") as archive:
         bad = archive.testzip()
         if bad is not None:
-            raise ValueError(f"Corrupted ZIP member: {bad} in {src}")
+            raise ValueError(f"Membre ZIP corrompu : {bad} dans {src}")
         names = archive.namelist()
         needed_dir = out / "arxiv"
         if needed_dir.exists() and not force:
-            logger.info("Extracted archive already present: %s", needed_dir)
+            logger.info("Archive extraite déjà présente : %s", needed_dir)
             return needed_dir
         archive.extractall(out)
-    logger.info("Extracted %d members from %s to %s", len(names), src.name, out)
+    logger.info("Extraction de %d membres de %s vers %s", len(names), src.name, out)
     return out / "arxiv"
 
 
 def write_json(data: Any, path: Path | str) -> None:
-    """Atomically write JSON (UTF-8, indented)."""
+    """Écrire du JSON de manière atomique (UTF-8, indenté)."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(target.suffix + ".tmp")
@@ -127,13 +134,13 @@ def read_json(path: Path | str) -> Any:
 
 
 def write_parquet(df: pd.DataFrame, path: Path | str, **kwargs: Any) -> None:
-    """Atomically write a DataFrame to Parquet."""
+    """Écrire un DataFrame au format Parquet de manière atomique."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(target.suffix + ".tmp")
     df.to_parquet(tmp, index=False, engine="pyarrow", **kwargs)
     os.replace(tmp, target)
-    logger.debug("Wrote Parquet %s (%d rows)", target, len(df))
+    logger.debug("Écriture de Parquet %s (%d lignes)", target, len(df))
 
 
 def read_parquet(path: Path | str, columns: list[str] | None = None) -> pd.DataFrame:

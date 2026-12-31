@@ -1,8 +1,8 @@
-"""Text normalization and cleaning with optional PySpark execution.
+"""Normalisation et nettoyage des textes avec exécution PySpark optionnelle.
 
-PySpark is used when a SparkSession can be started (full mode on a compatible
-JDK); otherwise a clearly logged local pandas execution path is used so the
-project remains runnable on the target Windows 10 / Java 26 workstation.
+PySpark est utilisé lorsqu'une SparkSession peut être démarrée (mode full sur un
+JDK compatible) ; sinon, un chemin d'exécution local pandas clairement journalisé
+est employé afin que le projet reste exécutable sur la station Windows 10 / Java 26 cible.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ _DIGIT_TOKEN = re.compile(r"\b\d+\b")
 
 
 def clean_text(text: object) -> str:
-    """Normalize a title/abstract string; handles None/NaN gracefully."""
+    """Normaliser une chaîne titre/résumé ; traite correctement None/NaN."""
     if text is None or (isinstance(text, float) and pd.isna(text)):
         return ""
     s = str(text)
@@ -49,10 +49,11 @@ def clean_series(series: Iterable[object]) -> list[str]:
 
 
 def try_start_spark(cfg: Config):
-    """Start a local SparkSession when enabled and supported; return None otherwise.
+    """Démarrer une SparkSession locale si l'option est activée et si l'environnement la prend en charge ; renvoyer None sinon.
 
-    Spark 3.5 does not support Java 26 (it requires Java 8/11/17). When startup
-    fails the reason is logged and callers fall back to the documented local mode.
+    Spark 3.5 ne prend pas en charge Java 26 (il requiert Java 8/11/17). En cas
+    d'échec du démarrage, le motif est journalisé et les appelants basculent vers
+    le mode local documenté.
     """
     spark_cfg = cfg.get("preprocessing.spark", {})
     if not spark_cfg.get("enabled", False):
@@ -72,11 +73,11 @@ def try_start_spark(cfg: Config):
         )
         session = builder.getOrCreate()
         session.sparkContext.setLogLevel("ERROR")
-        logger.info("PySpark session active: %s (Java %s)", session.version, _java_version())
+        logger.info("Session PySpark active : %s (Java %s)", session.version, _java_version())
         return session
     except Exception as exc:  # noqa: BLE001
         logger.warning(
-            "PySpark unavailable (%s: %s). Falling back to documented local pandas mode.",
+            "PySpark indisponible (%s : %s). Bascule vers le mode local pandas documenté.",
             type(exc).__name__, str(exc)[:200],
         )
         return None
@@ -93,10 +94,11 @@ def _java_version() -> str:
 
 
 def clean_dataframe(df: pd.DataFrame, cfg: Config, spark=None) -> pd.DataFrame:
-    """Add ``clean_title`` / ``clean_abstract`` / ``clean_text`` columns.
+    """Ajouter les colonnes ``clean_title`` / ``clean_abstract`` / ``clean_text``.
 
-    Uses a PySpark UDF when ``spark`` is supplied; otherwise pandas-style local
-    processing. Both paths implement the exact same ``clean_text`` function.
+    Utilise une UDF PySpark lorsque ``spark`` est fourni ; sinon, un traitement
+    local de type pandas. Les deux chemins implémentent exactement la même fonction
+    ``clean_text``.
     """
     out = df.copy()
     if spark is not None:
@@ -113,10 +115,10 @@ def clean_dataframe(df: pd.DataFrame, cfg: Config, spark=None) -> pd.DataFrame:
             cleaned[["node_id", "clean_title", "clean_abstract", "clean_text"]],
             on="node_id", how="left", validate="one_to_one",
         )
-        logger.info("Cleaned %d documents using PySpark UDF", len(out))
+        logger.info("%d documents nettoyés à l'aide d'une UDF PySpark", len(out))
     else:
         out["clean_title"] = clean_series(out["title"])
         out["clean_abstract"] = clean_series(out["abstract"])
         out["clean_text"] = (out["clean_title"] + " " + out["clean_abstract"]).str.strip()
-        logger.info("Cleaned %d documents using local mode", len(out))
+        logger.info("%d documents nettoyés en mode local", len(out))
     return out

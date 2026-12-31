@@ -1,7 +1,8 @@
-"""Latent Semantic Analysis (LSA): TF-IDF -> Truncated SVD -> dense vectors.
+"""Analyse sémantique latente (LSA) : TF-IDF -> SVD tronquée -> vecteurs denses.
 
-SVD is fitted on the sparse TF-IDF matrix (never densified) and document
-embeddings are produced in batches to keep peak memory bounded.
+La SVD est ajustée sur la matrice TF-IDF creuse (jamais densifiée) et les
+plongements des documents sont produits par lots afin de garder la mémoire
+maximale bornée.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ class EmbeddingStats:
 
 
 class LSAModel:
-    """300-dimensional (configurable) LSA encoder over TF-IDF."""
+    """Encodeur LSA de dimension 300 (configurable) appliqué aux vecteurs TF-IDF."""
 
     def __init__(self, cfg: Config | None = None):
         self.cfg = cfg or load_config()
@@ -63,9 +64,9 @@ class LSAModel:
         self.encoding_sec = 0.0
 
     def fit(self, texts: Sequence[str]) -> np.ndarray:
-        """Fit TF-IDF + SVD and encode the full corpus in batches."""
+        """Ajuste TF-IDF + SVD et encode tout le corpus par lots."""
         if len(texts) < self.dim:
-            raise ValueError(f"LSA dimension {self.dim} exceeds corpus size {len(texts)}")
+            raise ValueError(f"La dimension LSA {self.dim} dépasse la taille du corpus {len(texts)}")
         start = time.perf_counter()
         tfidf = self.vectorizer.fit_transform(texts)
         self.svd.fit(tfidf)
@@ -130,7 +131,7 @@ def build_lsa(cfg: Config, texts: Sequence[str], save: bool = True) -> tuple[LSA
     if save:
         model.save(cfg.path("models_dir") / "lsa")
     logger.info(
-        "LSA ready: shape=%s, training=%.2fs, encoding=%.2fs",
+        "LSA prêt : forme=%s, entraînement=%.2fs, encodage=%.2fs",
         embeddings.shape, model.training_sec, model.encoding_sec,
     )
     return model, embeddings

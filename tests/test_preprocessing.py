@@ -43,7 +43,7 @@ def test_ngram_extraction():
 
 
 def test_pmi_exact_formula():
-    # 4 bigrams total: ('neural','network') twice, ('deep','learning') once, ('network','deep') once
+    # 4 bigrammes au total : ('neural','network') deux fois, ('deep','learning') une fois, ('network','deep') une fois
     unigrams = {"neural": 2, "network": 3, "deep": 2, "learning": 1}
     bigrams = {("neural", "network"): 2, ("deep", "learning"): 1, ("network", "deep"): 1}
     df = compute_pmi(bigrams, unigrams, n=2, min_count=1).set_index("ngram")

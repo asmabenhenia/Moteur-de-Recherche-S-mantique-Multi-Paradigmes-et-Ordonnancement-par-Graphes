@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
 
 def run_script(name: str, extra: list[str] | None = None) -> int:
     cmd = [sys.executable, str(ROOT / "scripts" / name)] + (extra or [])
-    print("Executing:", " ".join(cmd))
+    print("Exécution :", " ".join(cmd))
     return subprocess.call(cmd, cwd=str(ROOT))
 
 
@@ -35,7 +35,7 @@ def run_pipeline(mode: str, methods: list[str], no_library_pr: bool) -> int:
         ]
         if no_library_pr and stage == "graph":
             cmd.append("--no-library-pr")
-        print("Executing:", " ".join(cmd))
+        print("Exécution :", " ".join(cmd))
         code = subprocess.call(cmd, cwd=str(ROOT))
         if code != 0:
             return code
@@ -43,7 +43,7 @@ def run_pipeline(mode: str, methods: list[str], no_library_pr: bool) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Multi-paradigm semantic search engine")
+    parser = argparse.ArgumentParser(description="Moteur de recherche sémantique multi-paradigmes")
     parser.add_argument("--mode", choices=["dev", "full"], default=None)
     parser.add_argument(
         "--stage",
@@ -53,7 +53,7 @@ def main() -> int:
     parser.add_argument("--experiments", nargs="+", type=int, choices=[1, 2, 3, 4], default=[1, 2, 3, 4])
     parser.add_argument("--methods", nargs="+", default=["lsa", "fasttext", "transformer"])
     parser.add_argument("--no-library-pr", action="store_true")
-    parser.add_argument("--app", action="store_true", help="Launch the Streamlit interface")
+    parser.add_argument("--app", action="store_true", help="Lancer l'interface Streamlit")
     args = parser.parse_args()
 
     if args.app:

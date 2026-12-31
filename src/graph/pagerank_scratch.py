@@ -1,22 +1,22 @@
-"""Global and Personalized PageRank from scratch via sparse power iteration.
+"""PageRank global et personnalisé implémenté de zéro par itérations de puissance creuses.
 
-Mathematical formulation
+Formulation mathématique
 ------------------------
-Let ``adj`` be the row adjacency matrix with ``adj[i, j] = 1`` if paper ``i``
-cites paper ``j``. Define the row-stochastic transition matrix
-``P[i, j] = adj[i, j] / out_degree(i)`` (dangling rows replaced by the
-teleportation vector ``v``). The rank update is
+Soit ``adj`` la matrice d'adjacence par ligne avec ``adj[i, j] = 1`` si l'article ``i``
+cite l'article ``j``. Définissons la matrice de transition stochastique par ligne
+``P[i, j] = adj[i, j] / out_degree(i)`` (les lignes pendantes étant remplacées par le
+vecteur de téléportation ``v``). La mise à jour du rang s'écrit :
 
     r(t+1) = alpha * P^T * r(t) + (1 - alpha) * v
 
-which is exactly the specification's formula. Equivalently, with
-``Q = D_out^{-1} adj`` (so ``P = Q`` and ``P^T = Q^T``):
+ce qui correspond exactement à la formule du cahier des charges. De manière équivalente,
+avec ``Q = D_out^{-1} adj`` (de sorte que ``P = Q`` et ``P^T = Q^T``) :
 
     r(t+1) = alpha * (Q^T r(t) + s(t) * v) + (1 - alpha) * v
 
-where ``s(t) = sum_{i dangling} r_i(t)`` is the dangling-node mass.
-Teleportation guarantees convergence for any ``0 < alpha < 1``, including
-spider traps (closed strongly connected components with no outgoing links).
+où ``s(t) = sum_{i dangling} r_i(t)`` est la masse des nœuds pendants.
+La téléportation garantit la convergence pour tout ``0 < alpha < 1``, y compris
+en présence de pièges araignées (composantes fortement connexes fermées sans arête sortante).
 """
 
 from __future__ import annotations
@@ -52,46 +52,47 @@ def pagerank_power_iteration(
     personalization: np.ndarray | Sequence[int] | None = None,
     record_history: bool = True,
 ) -> PageRankResult:
-    """Compute PageRank using sparse matrix-vector products only.
+    """Calcule PageRank uniquement à l'aide de produits matrice-vecteur creux.
 
-    Parameters
+    Paramètres
     ----------
-    adj:
-        Sparse square adjacency, ``adj[i, j] = 1`` if ``i`` links to ``j``.
-    alpha:
-        Damping factor in ``(0, 1)``.
-    tol:
-        Convergence threshold on ``||r(t+1) - r(t)||_1``.
-    max_iter:
-        Maximum power iterations.
-    personalization:
-        Either a probability vector of length ``n`` or a sequence of seed node
-        IDs (uniform personalization over those seeds). ``None`` -> uniform.
+    adj :
+        Matrice d'adjacence creuse carrée, ``adj[i, j] = 1`` si ``i`` pointe vers ``j``.
+    alpha :
+        Facteur d'amortissement dans ``(0, 1)``.
+    tol :
+        Seuil de convergence sur ``||r(t+1) - r(t)||_1``.
+    max_iter :
+        Nombre maximal d'itérations de puissance.
+    personalization :
+        Soit un vecteur de probabilité de longueur ``n``, soit une séquence
+        d'identifiants de nœuds germes (personnalisation uniforme sur ces germes).
+        ``None`` -> uniforme.
     """
     import time
 
     if not 0.0 < alpha < 1.0:
-        raise ValueError("alpha must be in (0, 1)")
+        raise ValueError("alpha doit appartenir à (0, 1)")
     if tol <= 0 or max_iter < 1:
-        raise ValueError("tol must be positive and max_iter >= 1")
+        raise ValueError("tol doit être positif et max_iter >= 1")
     n = adj.shape[0]
     if adj.shape[0] != adj.shape[1]:
-        raise ValueError("adj must be a square matrix")
+        raise ValueError("adj doit être une matrice carrée")
 
-    # Teleportation / personalisation vector v, strictly positive and sum=1.
+    # Vecteur de téléportation / personnalisation v, strictement positif et de somme 1.
     if personalization is None:
         v = np.full(n, 1.0 / n, dtype=np.float64)
     elif isinstance(personalization, np.ndarray) and personalization.ndim == 1 and len(personalization) == n:
         v = np.asarray(personalization, dtype=np.float64).copy()
         if v.min() < 0 or v.sum() <= 0:
-            raise ValueError("personalization vector must be non-negative with positive sum")
+            raise ValueError("Le vecteur de personnalisation doit être non négatif avec une somme positive")
         v /= v.sum()
     else:
         seeds = np.asarray(list(personalization), dtype=np.int64)
         if len(seeds) == 0:
-            raise ValueError("personalization seeds must not be empty")
+            raise ValueError("Les germes de personnalisation ne doivent pas être vides")
         if np.any((seeds < 0) | (seeds >= n)):
-            raise ValueError("personalization seed node out of range")
+            raise ValueError("Identifiant de nœud germe de personnalisation hors limites")
         v = np.zeros(n, dtype=np.float64)
         v[seeds] = 1.0 / len(seeds)
 
@@ -99,11 +100,11 @@ def pagerank_power_iteration(
     dangling = out_degree == 0
     inv_out = np.zeros(n, dtype=np.float64)
     inv_out[~dangling] = 1.0 / out_degree[~dangling]
-    # Q = D_out^{-1} @ adj (row-stochastic on non-dangling rows)
+    # Q = D_out^{-1} @ adj (stochastique par ligne sur les lignes non pendantes)
     q = (sparse.diags(inv_out, format="csr") @ adj).tocsr()
     q_t = q.T.tocsr()
 
-    r = v.copy()  # uniform initialisation
+    r = v.copy()  # initialisation uniforme
     history: list[float] = []
     start = time.perf_counter()
     converged = False
@@ -111,9 +112,9 @@ def pagerank_power_iteration(
     for iteration in range(1, max_iter + 1):
         dangling_mass = float(r[dangling].sum()) if dangling.any() else 0.0
         next_r = alpha * (q_t @ r + dangling_mass * v) + (1.0 - alpha) * v
-        err = float(np.abs(next_r - r).sum())  # L1 error
+        err = float(np.abs(next_r - r).sum())  # erreur L1
         r = next_r
-        # Guard against floating-point drift
+        # Protection contre la dérive en virgule flottante
         total = r.sum()
         if total > 0:
             r /= total
@@ -125,7 +126,7 @@ def pagerank_power_iteration(
             break
     elapsed = time.perf_counter() - start
     logger.info(
-        "PageRank(alpha=%.2f, tol=%.1e): iterations=%d, converged=%s, L1=%.3e, time=%.2fs, dangling=%d",
+        "PageRank(alpha=%.2f, tol=%.1e) : itérations=%d, convergence=%s, L1=%.3e, temps=%.2fs, pendants=%d",
         alpha, tol, iteration, converged, final_err, elapsed, int(dangling.sum()),
     )
     return PageRankResult(
@@ -142,7 +143,7 @@ def pagerank_power_iteration(
 
 def global_pagerank(adj: sparse.csr_matrix, cfg=None, alpha: float | None = None,
                     tol: float | None = None, max_iter: int | None = None) -> PageRankResult:
-    """Run global PageRank with defaults from ``configs/config.yaml``."""
+    """Exécute le PageRank global avec les valeurs par défaut de ``configs/config.yaml``."""
     if cfg is not None:
         alpha = alpha if alpha is not None else cfg.get("graph.alpha", 0.85)
         tol = tol if tol is not None else cfg.get("graph.tol", 1e-6)

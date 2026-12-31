@@ -1,8 +1,9 @@
-"""Query-specific Personalized PageRank biased toward semantic Top-K seeds.
+"""PageRank personnalisé spécifique à la requête, orienté vers les germes sémantiques Top-K.
 
-Unlike Global PageRank, the teleportation vector ``v`` puts all probability
-mass on documents retrieved by semantic search (optionally weighted by their
-similarity), producing authority scores conditioned on the user's query.
+Contrairement au PageRank global, le vecteur de téléportation ``v`` concentre toute la
+masse de probabilité sur les documents récupérés par la recherche sémantique
+(éventuellement pondérés par leur similarité), produisant des scores d'autorité
+conditionnés à la requête de l'utilisateur.
 """
 
 from __future__ import annotations
@@ -25,19 +26,19 @@ def build_personalization_vector(
     seed_node_ids: list[int] | np.ndarray,
     seed_weights: list[float] | np.ndarray | None = None,
 ) -> np.ndarray:
-    """Create a probability vector uniform (or weighted) over seed nodes."""
+    """Crée un vecteur de probabilité uniforme (ou pondéré) sur les nœuds germes."""
     seeds = np.asarray(list(seed_node_ids), dtype=np.int64)
     if len(seeds) == 0:
-        raise ValueError("At least one seed node is required")
+        raise ValueError("Au moins un nœud germe est requis")
     if np.any((seeds < 0) | (seeds >= num_nodes)):
-        raise ValueError("Seed node ID out of graph bounds")
+        raise ValueError("Identifiant de nœud germe hors des limites du graphe")
     v = np.zeros(num_nodes, dtype=np.float64)
     if seed_weights is None:
         v[seeds] = 1.0 / len(seeds)
     else:
         weights = np.asarray(seed_weights, dtype=np.float64)
         if len(weights) != len(seeds) or weights.min() < 0 or weights.sum() <= 0:
-            raise ValueError("Invalid seed weights")
+            raise ValueError("Poids de germes invalides")
         v[seeds] = weights / weights.sum()
     return v
 
@@ -61,7 +62,7 @@ def personalized_pagerank(
     global_ranks: np.ndarray | None = None,
     top_k: int = 100,
 ) -> PersonalizedPageRankResult:
-    """Run Personalized PageRank biased toward ``seed_node_ids``."""
+    """Exécute un PageRank personnalisé orienté vers ``seed_node_ids``."""
     v = build_personalization_vector(adj.shape[0], seed_node_ids, seed_weights)
     result = pagerank_power_iteration(adj, alpha=alpha, tol=tol, max_iter=max_iter, personalization=v)
     corr, overlap = None, None
@@ -71,7 +72,7 @@ def personalized_pagerank(
             len(set(np.argsort(result.ranks)[-top_k:]) & set(np.argsort(global_ranks)[-top_k:]))
         )
     logger.info(
-        "Personalized PageRank: seeds=%d, alpha=%.2f, iterations=%d, global_spearman=%s",
+        "PageRank personnalisé : germes=%d, alpha=%.2f, itérations=%d, corrélation de Spearman globale=%s",
         len(seed_node_ids), alpha, result.iterations, corr,
     )
     return PersonalizedPageRankResult(

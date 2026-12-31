@@ -27,25 +27,25 @@ from src.utils.logging_config import setup_logging
 logger = setup_logging("experiments", log_dir=PROJECT_ROOT / "results" / "logs")
 
 EXPERIMENTS = {
-    1: ("Embedding comparison", lambda cfg: run_embedding_benchmark(cfg)),
-    2: ("PageRank impact", lambda cfg: run_pagerank_impact(cfg)),
+    1: ("Comparaison des plongements", lambda cfg: run_embedding_benchmark(cfg)),
+    2: ("Impact de PageRank", lambda cfg: run_pagerank_impact(cfg)),
     3: ("TextRank vs TF-IDF", lambda cfg: run_textrank_evaluation(cfg)),
-    4: ("PageRank convergence", lambda cfg: run_convergence_analysis(cfg)),
+    4: ("Convergence de PageRank", lambda cfg: run_convergence_analysis(cfg)),
 }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run mandatory experiments")
+    parser = argparse.ArgumentParser(description="Exécuter les expériences obligatoires")
     parser.add_argument("--mode", choices=["dev", "full"], default=None)
     parser.add_argument("--experiments", nargs="+", type=int, choices=[1, 2, 3, 4], default=[1, 2, 3, 4])
-    parser.add_argument("--method", default="transformer", help="Embedding for Experiment 2")
+    parser.add_argument("--method", default="transformer", help="Plongement utilisé pour l'expérience 2")
     args = parser.parse_args()
     cfg = load_config(mode=args.mode)
     cfg.ensure_dirs()
     timings = {}
     for number in args.experiments:
         name, fn = EXPERIMENTS[number]
-        logger.info("=== EXPERIMENT %d: %s (mode=%s) ===", number, name, cfg.mode)
+        logger.info("=== EXPÉRIENCE %d : %s (mode=%s) ===", number, name, cfg.mode)
         start = time.perf_counter()
         if number == 2:
             from src.evaluation.pagerank_evaluation import run_pagerank_impact

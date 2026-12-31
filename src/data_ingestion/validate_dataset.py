@@ -1,4 +1,4 @@
-"""Dataset integrity validation and ``dataset_report.json`` generation."""
+"""Validation de l'intégrité du jeu de données et génération de ``dataset_report.json``."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ logger = get_logger(__name__)
 
 
 def collect_file_sizes(cfg: Config) -> dict[str, int]:
-    """Record byte sizes of raw and derived dataset files (excluding .part files)."""
+    """Enregistrer les tailles en octets des fichiers de données bruts et dérivés (à l'exclusion des fichiers .part)."""
     sizes: dict[str, int] = {}
     for folder in (cfg.path("raw_dir"), cfg.path("processed_dir"), cfg.path("parquet_dir")):
         if not folder.exists():
@@ -41,10 +41,10 @@ def validate_integration(
     graph_num_edges: int,
     full_stats: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Compute and persist the mandatory dataset validation report.
+    """Calculer et enregistrer le rapport de validation obligatoire du jeu de données.
 
-    Nothing is silently discarded: unmatched paper IDs and invalid references
-    are counted and explained in ``notes``.
+    Rien n'est ignoré silencieusement : les paper_id non appariés et les références
+    invalides sont comptabilisés et expliqués dans ``notes``.
     """
     nodes = documents["node_id"].to_numpy(dtype=np.int64)
     invalid_src = int((edges["src"] < 0).sum() + (edges["src"] >= graph_num_nodes).sum()) if len(edges) else 0
@@ -115,7 +115,7 @@ def validate_integration(
     }
     report_path = cfg.path("dataset_report")
     write_json(report, report_path)
-    logger.info("Wrote dataset report to %s (matched=%d)", report_path, matched_paper_ids)
+    logger.info("Rapport de jeu de données écrit dans %s (appariés=%d)", report_path, matched_paper_ids)
     return report
 
 
@@ -124,4 +124,4 @@ if __name__ == "__main__":
     docs = pd.read_parquet(cfg.path("parquet_dir") / "documents.parquet")
     edges = pd.read_parquet(cfg.path("parquet_dir") / "edges.parquet")
     mapping = pd.read_parquet(cfg.path("parquet_dir") / "node_mapping.parquet")
-    print("Documents:", len(docs), "Edges:", len(edges), "Mapping:", len(mapping))
+    print("Documents :", len(docs), "Arêtes :", len(edges), "Correspondance :", len(mapping))
