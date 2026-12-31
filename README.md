@@ -11,7 +11,7 @@ Langue du projet et de la documentation : **français**.
 
 Ce projet propose un **moteur de recherche scientifique reproductible** opérant sur le graphe de citations officiel **OGBN-Arxiv** et sur les titres/résumés bruts des articles. Il combine trois paradigmes de recherche d'information complémentaires :
 
-1. **Text Mining** : prétraitement distribué (PySpark avec repli local documenté), collocations PMI, TF-IDF, BM25 implémenté depuis zéro et extraction de mots-clés par TextRank depuis zéro ;
+1. **Text Mining** : prétraitement distribué PySpark (strict, sans repli silencieux vers pandas quand Spark est demandé, avec chemin local pandas explicite conservé par défaut), collocations PMI, TF-IDF, BM25 implémenté depuis zéro et extraction de mots-clés par TextRank depuis zéro ;
 2. **Plongements denses multi-paradigmes** : LSA (SVD tronquée, `d = 300`), FastText entraîné sur le corpus scientifique (`d = 300`) et Sentence Transformers (`all-MiniLM-L6-v2`, `d = 384`), indexés avec FAISS ;
 3. **Mining de graphes et classement hybride** : PageRank global depuis zéro, comparaison indépendante avec NetworkX, PageRank personnalisé dépendant de la requête et formule hybride calibrée.
 
@@ -163,7 +163,7 @@ python -m pytest tests/ -v
 | `import torch` échoue avec `WinError 1114` (`c10.dll`) si `sklearn` ou `nltk` (ou un module les important, ex. `ogb`) est importé avant `torch` | Cause identifiée : scikit-learn charge sa copie privée `sklearn/.libs/msvcp140.dll` avant PyTorch, ce qui fait échouer l'initialisation de `c10.dll` de façon **irréversible** dans le processus (et non un simple conflit `KMP_DUPLICATE_LIB_OK`). Solution : charger `torch` **en tout premier** via `ensure_torch_loaded()` appelé dans `src/__init__.py`, `import torch` en tête de `run.py`, des scripts CLI et de la première cellule de code des 5 carnets ; tests de non-régression en sous-processus dans `tests/test_torch_compat.py`. |
 | `ogb==1.3.6` appelle `torch.load` sans `weights_only`, incompatible avec PyTorch ≥ 2.6 (`_pickle.UnpicklingError`) | `src/utils/torch_compat.py` : gestionnaire de contexte limitant `weights_only=False` **uniquement** au cache local de confiance généré par OGB. |
 | `gensim==4.3.3` impose `scipy<1.14`, en conflit avec `scipy 1.15.3` préinstallé | `scipy 1.13.1` installé et vérifié avec scikit-learn 1.5.0 et NetworkX 3.4.2 ; `requirements.txt` fixe désormais explicitement `scipy>=1.13,<1.14`. |
-| PySpark 3.5.3 requiert Java 8/11/17 ; la machine dispose de Java 26 | `try_start_spark()` tente le démarrage, journalise l'échec et bascule vers un **repli local pandas** utilisant exactement les mêmes fonctions de nettoyage/tokenisation. Pour activer Spark : installer JDK 17, définir `JAVA_HOME` puis `preprocessing.spark.enabled: true`. |
+| PySpark 3.5.3 requiert Java 8/11/17 ; le `java` du `PATH` pointe vers Java 26 | **Aucune installation nécessaire** : un JRE Java 8 (`1.8.0_481`) est déjà présent (`C:\Program Files\Java\jre1.8.0_481`). `resolve_java_home()` (`src/utils/spark_session.py`) interroge réellement `java -version` et sélectionne un Java 8/11/17 (en ignorant Java 26), ou honore strictement `preprocessing.spark.java_home` / `SEARCH_SPARK_JAVA_HOME`. `HADOOP_HOME` est corrigé au niveau processus uniquement vers un dossier contenant `bin\winutils.exe` (trouvé via `PATH`, ici `C:\hadoop-3.3.6`), et les workers Python utilisent `sys.executable` (Python 3.10). Quand Spark est demandé (`use_spark=True`, `preprocessing.spark.enabled: true` ou `scripts/run_spark_textmining.py`), **aucun repli pandas silencieux** n'a lieu : toute erreur Java/Spark lève une exception en français / un code retour non nul. |
 | `faiss-cpu 1.13.2` sur Windows natif | Roue Windows native fonctionnelle ; WSL2 non nécessaire. |
 | Avertissement de liens symboliques HuggingFace sur Windows | Informatif uniquement ; activer le « Mode développeur » ou définir `HF_HUB_DISABLE_SYMLINKS_WARNING=1`. |
 
@@ -205,7 +205,20 @@ Les fichiers intermédiaires sont stockés au format **Parquet** dans `data/parq
 | `trigrams_pmi.parquet` | 24 193 trigrammes avec `count`, `pmi`, `ppmi` |
 | `tfidf_keywords.parquet`, `textrank_keywords.parquet` | Top-5 mots-clés par document (TF-IDF et TextRank) |
 
-Le comptage distribué par PySpark (UDF et RDD `flatMap`/`reduceByKey`) est implémenté mais **n'a pas été exécuté** sur cette machine (Java 26) ; le repli local a produit les fichiers ci-dessus.
+Les fichiers ci-dessus dans `data/parquet/` ont été produits par le chemin local historique (`preprocessing.spark.enabled: false` par défaut) et sont préservés tels quels. Le chemin **PySpark distribué a été réellement exécuté et vérifié** (nettoyage, tokenisation, stopwords, lemmatisation par UDF dans les workers Python sans `torch` ; n-grammes, PMI/PPMI et TF-IDF en DataFrame SQL Spark : `explode`, `groupBy`, jointures `broadcast`, fonctions fenêtres ; écritures Parquet natives Spark) sur **200 documents** et sur les **20 000 documents** de `data/parquet/documents.parquet` (lu en lecture seule), avec sorties dans un **dossier isolé obligatoire** hors projet :
+
+```powershell
+# Échantillon de 200 documents (lecture seule de data/parquet/documents.parquet)
+python scripts/run_spark_textmining.py --limit 200 --output-dir "$env:TEMP/spark_stepA/sample200"
+
+# Test sur les 20 000 documents de dev sans toucher à data/parquet
+python scripts/run_spark_textmining.py --limit 20000 --output-dir "$env:TEMP/spark_stepA/dev20k"
+
+# Sur Kaggle (Linux, Java 11/17 préinstallé, ~30 Go de RAM) : aligner input-partitions sur les cœurs
+python scripts/run_spark_textmining.py --master "local[4]" --driver-memory 4g --input-partitions 4 --output-dir /tmp/spark_stepA/run
+```
+
+Chaque exécution Spark produit dans `<output_dir>` : `processed_documents.parquet` (15 colonnes au schéma historique), `unigrams.parquet`, `bigrams_pmi.parquet`, `trigrams_pmi.parquet`, `tfidf_keywords.parquet`, `tfidf_spark_model/spark_tfidf_model.json` (pont de vectorisation de requêtes `SparkTfidfQueryModel` utilisable sans JVM), `spark_run_report.json` (durées, schémas, mémoire, sondes workers) et `logs/spark_textmining.log`. Sous Windows (pas de `os.fork`), PySpark lance un processus worker Python neuf par tâche qui recharge NLTK/WordNet (~6 s à froid) : `preprocessing.spark.input_partitions` est donc réglé à `2` pour `local[2]` (mettre `4` pour `local[4]` sur Kaggle) afin de limiter le nombre de démarrages à froid. L'API `preprocess_corpus(cfg, use_spark=True, output_dir=...)` utilise le même moteur Spark sans repli ; seule la relecture finale de `processed_documents.parquet` en `pd.DataFrame` est faite pour compatibilité de signature.
 
 ---
 
@@ -397,7 +410,7 @@ Résultats vérifiés sur l'état actuel du dépôt :
 
 1. **Absence de jugements de pertinence humains** : les expériences mesurent des statistiques de graphe, des accords lexicaux/sémantiques et l'efficacité ; aucun nDCG ni MAP n'est revendiqué et aucun article n'est qualifié de « fondamental » sans preuve observée (degré entrant / PageRank).
 2. **Exécution complète en mode `dev` uniquement** : le corpus complet (169 343 articles) a été validé à l'intégration, mais les embeddings, index et expériences en mode `full` n'ont pas été générés ; l'encodage CPU de `all-MiniLM-L6-v2` sur 169 343 textes demanderait plusieurs heures.
-3. **Repli local PySpark** : actif en raison de Java 26 ; le chemin distribué est implémenté mais non exécuté. L'installation de JDK 17 permet de l'activer.
+3. **Chemin Spark exécuté séparément du chemin `dev` par défaut** : PySpark a été exécuté et validé sur 200 et 20 000 documents vers des dossiers isolés (avec Java 8 sélectionné automatiquement à la place de Java 26, pic RSS de l'arbre de processus ≈ 2,0 Go sur le test 20 000), mais `preprocessing.spark.enabled: false` reste le défaut afin de préserver les artefacts `dev` existants. Sous Windows, le mode worker non-daemon (processus Python recréés par tâche) limite l'intérêt de multiplier les partitions de petites tâches ; le passage à l'échelle complète (169 343 documents en mode `full` ou en cluster) n'a pas été lancé ici.
 4. **Recalibrage relatif au pool de candidats** : les scores min-max dépendent de l'ensemble repris, donc `final_score` n'est pas comparable en valeur absolue entre deux requêtes.
 5. **Index HNSW32 / IVFPQ non testés sur le corpus réel** : seuls `Flat` (dev) et des tests unitaires synthétiques ont été exécutés.
 6. **Carnets Jupyter non exécutés** : les cellules de code sont fournies sans sorties enregistrées.
@@ -405,7 +418,7 @@ Résultats vérifiés sur l'état actuel du dépôt :
 **Perspectives :**
 
 - Exécuter le pipeline complet en mode `full` et produire les quatre expériences sur 169 343 documents ;
-- Activer PySpark avec JDK 17 (ou documenter définitivement le repli local) ;
+- Étendre l'exécution du pipeline textuel PySpark au corpus complet en mode `full` (ou sur Kaggle / cluster) avec `scripts/run_spark_textmining.py` vers un stockage isolé, puis comparer les mots-clés TF-IDF Spark et sklearn en aval ;
 - Entraîner un modèle de classement supervisé (Learning to Rank) à partir de jugements de pertinence ;
 - Évaluer la compression IVF-PQ sur le corpus complet et mettre en place une indexation incrémentale ;
 - Exécuter les carnets Jupyter et rédiger le rapport final à partir des tableaux réels de `results/tables/`.

@@ -48,12 +48,22 @@ preprocessing:
   max_vocab_features: 100000
   ngram_range: [1, 2]
   spark:
-    enabled: false            # activé automatiquement en mode full si Spark démarre
-    master: "local[*]"
-    driver_memory: "4g"
-    executor_memory: "4g"
-    shuffle_partitions: 4
-    startup_timeout_sec: 90
+    # false par défaut : préserve le chemin local historique des artefacts dev déjà produits.
+    # Quand true (ou use_spark=True), PySpark exécute réellement en distribué le nettoyage,
+    # la tokenisation, les stopwords, la lemmatisation, la PMI et le TF-IDF, SANS repli
+    # silencieux vers pandas et SANS écraser les dossiers protégés du projet.
+    enabled: false
+    master: "local[2]"            # 2 workers locaux sur PC 8 Go ; sur Kaggle (~30 Go) mettre local[4]
+    driver_memory: "1g"           # heap JVM borné (en mode local, le driver partage sa JVM avec l'exécuteur)
+    executor_memory: "1g"         # mémoire exécuteur (prise en compte en cluster ; locale gérée par le driver)
+    shuffle_partitions: 8         # peu de partitions de shuffle pour éviter la pression mémoire
+    # Sous Windows (sans os.fork), PySpark lance un processus worker Python neuf par tâche qui
+    # recharge NLTK/WordNet (~6 s à froid). On aligne donc les partitions UDF sur le nombre de
+    # cœurs locaux (2 pour local[2] ; mettre 4 pour local[4] sur Kaggle) afin de traiter des lots
+    # larges par worker au lieu de payer le démarrage froid sur de nombreuses petites partitions.
+    input_partitions: 2           # partitions de calcul UDF (idéalement égal au nb de threads de master)
+    max_result_size: "512m"       # borne supérieure des collectes (seuls scalaires et vocabulaire IDF sont collectés)
+    # java_home: "C:/Program Files/Java/jre1.8.0_481"  # optionnel ; sinon Java 8/11/17 détecté automatiquement (Java 26 ignoré)
 
 bm25:
   k1: 1.5

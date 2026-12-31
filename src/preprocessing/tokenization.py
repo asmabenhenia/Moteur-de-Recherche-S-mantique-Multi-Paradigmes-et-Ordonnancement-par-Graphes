@@ -8,6 +8,9 @@ from typing import Iterable, Sequence
 
 from src.config import Config
 from src.preprocessing.stopwords import get_stopwords, remove_stopwords
+from src.utils.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 _TOKEN_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)?")
 
@@ -42,25 +45,31 @@ def extract_ngrams(tokens: Sequence[str], n: int) -> list[tuple[str, ...]]:
 
 
 def tokenize_dataframe(df, cfg: Config, text_column: str = "clean_text"):
-    """Tokeniser un DataFrame pandas ou un DataFrame Spark.
+    """Tokeniser un DataFrame pandas ou un DataFrame Spark en préservant son type.
 
-    Pour pandas, le résultat est une colonne ``tokens`` de listes de chaînes.
-    Pour Spark, la tokenisation est effectuée dans une UDF Python avant collecte vers pandas.
+    - DataFrame pandas : renvoie un DataFrame pandas avec la colonne ``tokens`` ;
+    - DataFrame PySpark (détecté via ``rdd``) : ajoute ``tokens`` via une UDF PySpark
+      s'exécutant dans les workers et **renvoie un DataFrame PySpark** (aucune collecte
+      ``toPandas`` vers le driver).
     """
     min_len = cfg.get("preprocessing.min_token_len", 2)
     max_len = cfg.get("preprocessing.max_token_len", 40)
-    stop = get_stopwords()
-
-    def _tok(text: str) -> list[str]:
-        return tokenize(text or "", min_len=min_len, max_len=max_len, stopwords=stop)
 
     if hasattr(df, "rdd"):  # DataFrame PySpark
+        from functools import partial
+
         from pyspark.sql import functions as F
         from pyspark.sql.types import ArrayType, StringType
 
-        udf = F.udf(_tok, ArrayType(StringType()))
-        pdf = df.withColumn("tokens", udf(F.col(text_column))).toPandas()
-    else:
-        pdf = df.copy()
-        pdf["tokens"] = [_tok(t) for t in pdf[text_column].fillna("")]
+        from src.preprocessing.spark_functions import tokenize_only_text
+
+        tok_udf = F.udf(partial(tokenize_only_text, min_len=min_len, max_len=max_len), ArrayType(StringType()))
+        logger.info("Tokenisation distribuée PySpark (UDF workers, sans collecte driver)")
+        return df.withColumn("tokens", tok_udf(F.col(text_column)))
+
+    stop = get_stopwords()
+    pdf = df.copy()
+    pdf["tokens"] = [
+        tokenize(t, min_len=min_len, max_len=max_len, stopwords=stop) for t in pdf[text_column].fillna("")
+    ]
     return pdf
