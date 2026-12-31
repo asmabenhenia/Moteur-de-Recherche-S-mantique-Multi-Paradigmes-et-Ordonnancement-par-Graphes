@@ -96,7 +96,7 @@ def download_file(
             if attempt == max_retries:
                 raise RuntimeError(f"Échec du téléchargement de {url} après {max_retries} tentatives") from exc
             time.sleep(2 * attempt)
-    raise RuntimeError("Chemin inatteignable")
+    raise RuntimeError("Toutes les tentatives de téléchargement ont échoué")
 
 
 def extract_zip(zip_path: Path | str, destination: Path | str, force: bool = False) -> Path:

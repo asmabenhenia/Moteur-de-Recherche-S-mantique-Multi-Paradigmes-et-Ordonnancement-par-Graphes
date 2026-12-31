@@ -1,1 +1,1 @@
-"""Streamlit academic interface package."""
+"""Paquet de l'interface académique Streamlit."""

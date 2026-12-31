@@ -1,1 +1,1 @@
-"""Distributed (PySpark) and local text preprocessing."""
+"""Prétraitement du texte distribué (PySpark) et local."""

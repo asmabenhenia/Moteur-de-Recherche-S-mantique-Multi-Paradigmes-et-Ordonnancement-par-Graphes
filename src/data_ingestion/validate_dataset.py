@@ -60,27 +60,30 @@ def validate_integration(
     unmatched_graph = len(set(mapping["paper_id"]) - text_ids)
 
     notes = [
-        "paper_id -> node_id mapping uses the official OGBN-Arxiv mapping/nodeidx2paperid.csv.gz "
-        "shipped inside arxiv.zip; row order of titleabs.tsv.gz is NOT assumed to match node indices.",
+        "La correspondance paper_id -> node_id utilise le fichier officiel OGBN-Arxiv "
+        "mapping/nodeidx2paperid.csv.gz fourni dans arxiv.zip ; l'ordre des lignes de "
+        "titleabs.tsv.gz n'est PAS supposé correspondre aux indices de nœuds.",
     ]
     if unmatched_text:
         notes.append(
-            f"{unmatched_text} paper IDs present in titleabs.tsv.gz have no entry in the official "
-            "node mapping (e.g., papers outside the OGBN-Arxiv node set); they are reported and excluded."
+            f"{unmatched_text} paper_id présents dans titleabs.tsv.gz n'ont aucune entrée dans la "
+            "correspondance officielle des nœuds (ex. articles hors de l'ensemble de nœuds OGBN-Arxiv) ; "
+            "ils sont signalés et exclus."
         )
     if unmatched_graph:
         notes.append(
-            f"{unmatched_graph} graph nodes have a paper ID absent from titleabs.tsv.gz; "
-            "they are reported as missing documents and excluded from the text corpus."
+            f"{unmatched_graph} nœuds du graphe ont un paper_id absent de titleabs.tsv.gz ; "
+            "ils sont signalés comme documents manquants et exclus du corpus textuel."
         )
     if invalid_src or invalid_dst:
         notes.append(
-            f"Invalid graph references removed: {invalid_src} out-of-range src, {invalid_dst} out-of-range dst."
+            f"Références de graphe invalides supprimées : {invalid_src} src hors bornes, {invalid_dst} dst hors bornes."
         )
     if cfg.mode == "dev":
         notes.append(
-            "DEVELOPMENT MODE: documents.parquet holds a deterministic subset; full-corpus integration "
-            "statistics are recorded under 'full_corpus'. Use SEARCH_MODE=full for the complete corpus."
+            "MODE DÉVELOPPEMENT : documents.parquet contient un sous-ensemble déterministe ; les "
+            "statistiques d'intégration du corpus complet sont enregistrées sous la clé 'full_corpus'. "
+            "Utiliser SEARCH_MODE=full pour le corpus complet."
         )
 
     min_required = cfg.get("dataset.min_matched_documents", 100000)

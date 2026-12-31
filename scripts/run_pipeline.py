@@ -17,6 +17,8 @@ import json
 import sys
 from pathlib import Path
 
+import torch  # noqa: F401 - charger torch avant sklearn/nltk/OGB sous Windows (WinError 1114)
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -85,7 +87,7 @@ def stage_embeddings(cfg: Config, methods: list[str]) -> dict:
     tokens = docs["tokens"].tolist()
     results = {}
     for method in methods:
-        logger.info("Construction des plongements pour method=%s", method)
+        logger.info("Construction des plongements pour la méthode=%s", method)
         if method == "lsa":
             model, emb = build_lsa(cfg, texts)
         elif method == "fasttext":

@@ -101,7 +101,7 @@ def download_ogb_graph(cfg: Config) -> Path:
         release_marker.write_text("RELEASE_v1\n", encoding="utf-8")
         logger.info("Archive du graphe OGB installée dans %s", dataset_dir)
     else:
-        logger.info("Graphe brut OGB déjà présent à %s", raw_csv)
+        logger.info("Graphe brut OGB déjà présent dans %s", raw_csv)
 
     # NodePropPredDataset construit processed/data_processed à partir des CSV bruts ;
     # le marqueur RELEASE évite les invites de mise à jour interactives lors des relances.
@@ -109,7 +109,7 @@ def download_ogb_graph(cfg: Config) -> Path:
     if not release_marker.exists():
         release_marker.write_text("RELEASE_v1\n", encoding="utf-8")
     if not (dataset_dir / "processed" / "data_processed").exists():
-        logger.info("Construction du cache traité OGB via NodePropPredDataset")
+        logger.info("Construction du cache OGB trait? via NodePropPredDataset")
         with ogb_torch_load_compat():
             NodePropPredDataset(name=cfg.get("dataset.ogb_name", "ogbn-arxiv"), root=str(raw_root))
     return dataset_dir

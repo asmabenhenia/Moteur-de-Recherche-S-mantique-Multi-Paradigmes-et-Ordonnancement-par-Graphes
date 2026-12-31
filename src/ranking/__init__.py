@@ -1,1 +1,1 @@
-"""Score calibration, hybrid ranking and unified search engine."""
+"""Calibration des scores, classement hybride et moteur de recherche unifié."""

@@ -72,7 +72,7 @@ def build_citation_graph(cfg: Config | None = None) -> CitationGraph:
         "invalid_references_removed": invalid,
         "self_loops": int((src == dst).sum()),
         "directed": True,
-        "edge_convention": "edge (src, dst) means src cites dst; rank flows from src to dst",
+        "edge_convention": "arête (src, dst) : src cite dst ; le rang circule de src vers dst",
         "dangling_nodes": int((out_degrees == 0).sum()),
         "mean_in_degree": float(in_degrees.mean()),
         "mean_out_degree": float(out_degrees.mean()),

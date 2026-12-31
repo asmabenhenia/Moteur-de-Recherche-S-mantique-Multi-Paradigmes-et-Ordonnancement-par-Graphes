@@ -53,23 +53,31 @@ def download_nltk_data() -> dict[str, bool]:
 
     status: dict[str, bool] = {}
     for pkg in NLTK_DATA:
-        try:
-            nltk.data.find(f"corpora/{pkg}" if pkg != "punkt_tab" else "tokenizers/punkt_tab")
-            status[pkg] = True
-        except LookupError:
-            status[pkg] = bool(nltk.download(pkg, quiet=True))
+        base = f"tokenizers/{pkg}" if pkg in ("punkt", "punkt_tab") else f"corpora/{pkg}"
+        # NLTK peut stocker le corpus en dossier décompressé ou en archive .zip (wordnet, omw-1.4).
+        candidates = (base, f"{base}.zip")
+        found = False
+        for rel in candidates:
+            try:
+                nltk.data.find(rel)
+                found = True
+                break
+            except LookupError:
+                continue
+        status[pkg] = True if found else bool(nltk.download(pkg, quiet=True))
     return status
 
 
 def verify_imports() -> dict[str, str | None]:
-    """Vérifie les importations, en important torch AVANT ogb.nodeproppred sous Windows.
+    """Vérifie les importations, en important torch AVANT sklearn/nltk/ogb sous Windows.
 
-    Sous Windows natif, le chargement préalable de numpy/scipy/sklearn peut
-    initialiser une DLL OpenMP incompatible, ce qui fait échouer ``import torch``
-    avec WinError 1114 lorsque l'import est déclenché indirectement via
-    ``ogb.nodeproppred.evaluate``.
+    Sous Windows natif, le chargement préalable de la copie privée du runtime C++
+    ``sklearn/.libs/msvcp140.dll`` (déclenché par ``sklearn`` ou ``nltk``) fait échouer
+    l'initialisation ultérieure de ``torch/lib/c10.dll`` avec WinError 1114. Une fois
+    cette DLL chargée, l'échec est irréversible dans le processus : torch doit être
+    importé en premier.
     """
-    import torch  # noqa: F401 - contournement de l'ordre de chargement des DLL sous Windows
+    import torch  # noqa: F401 - préchargement de torch avant sklearn/nltk/OGB sous Windows
 
     results: dict[str, str | None] = {}
     modules = [
@@ -102,6 +110,10 @@ def main() -> int:
         install_requirements()
     elif missing:
         print("Exécutez sans --check pour installer les paquets manquants.")
+
+    # Charger torch avant download_nltk_data() qui importe nltk (ordre des DLL sous Windows).
+    if "torch" not in missing:
+        import torch  # noqa: F401
 
     nltk_status = download_nltk_data() if (args.install_nltk or not args.check) else {}
     import_status = verify_imports()

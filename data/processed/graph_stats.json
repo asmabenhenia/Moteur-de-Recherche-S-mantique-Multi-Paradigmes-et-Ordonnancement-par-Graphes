@@ -4,7 +4,7 @@
   "invalid_references_removed": 0,
   "self_loops": 0,
   "directed": true,
-  "edge_convention": "edge (src, dst) means src cites dst; rank flows from src to dst",
+  "edge_convention": "arête (src, dst) : src cite dst ; le rang circule de src vers dst",
   "dangling_nodes": 160902,
   "mean_in_degree": 0.09432926073117873,
   "mean_out_degree": 0.09432926073117873,

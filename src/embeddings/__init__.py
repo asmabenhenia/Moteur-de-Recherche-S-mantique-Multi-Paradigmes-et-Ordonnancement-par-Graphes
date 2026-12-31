@@ -1,1 +1,1 @@
-"""Multi-paradigm dense embeddings: LSA, FastText, Sentence Transformers and FAISS."""
+"""Plongements denses multi-paradigmes : LSA, FastText, Sentence Transformers et FAISS."""

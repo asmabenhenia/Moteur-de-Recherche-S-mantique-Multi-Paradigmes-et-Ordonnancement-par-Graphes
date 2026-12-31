@@ -2,14 +2,16 @@
 
 Score pour la requête q et le document d :
 
-    score(q, d) = sum_{t in q} IDF(t) * [ tf(t,d) * (k1 + 1) ]
+    score(q, d) = sum_{t in q} qtf(t,q) * IDF(t) * [ tf(t,d) * (k1 + 1) ]
                   / [ tf(t,d) + k1 * (1 - b + b * |d| / avgdl) ]
 
     IDF(t) = log(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
 
 Pour un document fixe d, la constante de normalisation
-K(d) = k1 * (1 - b + b * |d| / avgdl) est partagée par tous les termes de la requête :
-l'ensemble du corpus peut donc être scoré avec deux produits matrice-vecteur creux.
+K(d) = k1 * (1 - b + b * |d| / avgdl) est partagée par tous les termes de la requête,
+mais le dénominateur ``tf(t,d) + K(d)`` dépend du terme : la contribution de chaque
+terme est donc calculée individuellement avant la somme, en parcourant uniquement
+les entrées non nulles de la matrice TF creuse.
 """
 
 from __future__ import annotations
@@ -113,17 +115,38 @@ class BM25:
         return idx, np.asarray(weights, dtype=np.float32)
 
     def score_all(self, query: str | Iterable[str]) -> np.ndarray:
-        """Renvoie les scores BM25 de *tous* les documents sous forme de tableau float32."""
+        """Renvoie les scores BM25 exacts de *tous* les documents sous forme de tableau float32.
+
+        Chaque terme de la requête est évalué séparément :
+        ``qtf * IDF(t) * (k1 + 1) * tf(t,d) / (tf(t,d) + K(d))``, puis les
+        contributions sont additionnées sur les documents où ``tf(t,d) > 0``.
+        """
         if self.tf_matrix is None or self.idf is None or self.doc_lengths is None:
             raise RuntimeError("BM25 doit être ajusté avant le calcul des scores")
         q_idx, q_tf = self._query_vector(query)
         if not q_idx:
             return np.zeros(self.num_docs, dtype=np.float32)
-        tf_sum = (self.tf_matrix[:, q_idx] @ q_tf).ravel().astype(np.float32)
-        idf_weighted = (self.tf_matrix[:, q_idx] @ (q_tf * self.idf[q_idx])).ravel().astype(np.float32)
-        k_doc = self.k1 * (1.0 - self.b + self.b * self.doc_lengths / self.avgdl)
-        denom = tf_sum + k_doc + 1e-12
-        return ((self.k1 + 1.0) * idf_weighted / denom).astype(np.float32)
+
+        # Sous-matrice creuse limitée aux colonnes de la requête : seules les
+        # occurrences non nulles sont parcourues (coût O(nnz des termes requêtés)).
+        sub = self.tf_matrix[:, q_idx].tocsc()
+        k_doc = self.k1 * (
+            1.0 - self.b + self.b * self.doc_lengths.astype(np.float64) / float(self.avgdl)
+        )
+        scores = np.zeros(self.num_docs, dtype=np.float64)
+        for pos, col in enumerate(q_idx):
+            start, end = sub.indptr[pos], sub.indptr[pos + 1]
+            rows = sub.indices[start:end]
+            tf = sub.data[start:end].astype(np.float64, copy=False)
+            denom = tf + k_doc[rows] + 1e-12
+            scores[rows] += (
+                (self.k1 + 1.0)
+                * float(q_tf[pos])
+                * float(self.idf[col])
+                * tf
+                / denom
+            )
+        return scores.astype(np.float32)
 
     def scores_for_nodes(self, query: str | Iterable[str], node_ids: Iterable[int]) -> dict[int, float]:
         """Calcule les scores d'un ensemble précis d'identifiants de nœuds candidats (pour le reclassement hybride)."""

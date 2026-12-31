@@ -1,1 +1,1 @@
-"""Citation graph construction, PageRank and Personalized PageRank."""
+"""Construction du graphe de citations, PageRank global et PageRank personnalisé."""

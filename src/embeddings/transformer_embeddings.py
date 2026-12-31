@@ -11,8 +11,12 @@ import numpy as np
 from src.config import Config, load_config
 from src.utils.file_utils import write_json
 from src.utils.logging_config import get_logger
+from src.utils.torch_compat import ensure_torch_loaded
 
 logger = get_logger(__name__)
+
+# Préchargement de torch avant tout import éventuel de sklearn/nltk/OGB (Windows WinError 1114).
+ensure_torch_loaded()
 
 
 class TransformerEncoder:
@@ -31,7 +35,7 @@ class TransformerEncoder:
 
     def _load_model(self) -> None:
         if self.model is None:
-            import torch
+            torch = ensure_torch_loaded()
             from sentence_transformers import SentenceTransformer
 
             device = self.device

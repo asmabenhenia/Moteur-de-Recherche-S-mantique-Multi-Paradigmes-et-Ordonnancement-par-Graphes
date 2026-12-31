@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import torch  # noqa: F401 - charger torch en premier dans le point d'entrée Windows
+
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

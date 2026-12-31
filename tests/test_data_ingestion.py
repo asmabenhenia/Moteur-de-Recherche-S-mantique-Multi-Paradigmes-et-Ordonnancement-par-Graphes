@@ -34,7 +34,7 @@ def test_mapping_rejects_duplicates(tmp_path):
     mapping_dir = tmp_path / "ogbn_arxiv" / "mapping"
     mapping_dir.mkdir(parents=True)
     _make_mapping_gz(mapping_dir / "nodeidx2paperid.csv.gz", ["0,111", "1,111"])
-    with pytest.raises(ValueError, match="Duplicate paper_id"):
+    with pytest.raises(ValueError, match="paper_id dupliqué"):
         load_node_mapping(tmp_path)
 
 

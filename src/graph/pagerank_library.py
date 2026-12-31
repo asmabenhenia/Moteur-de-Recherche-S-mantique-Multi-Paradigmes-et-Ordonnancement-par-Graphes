@@ -95,8 +95,9 @@ def compare_pagerank(scratch_ranks: np.ndarray, library_result: LibraryPageRankR
         scratch_time_sec=float(scratch_time),
         library_time_sec=float(library_result.elapsed_sec),
         explanation=(
-            "Small differences arise from distinct numerical procedures (sparse power iteration "
-            "with L1 stopping criterion vs. library linear/iterative solver with its own tolerance) "
-            "and floating-point accumulation order; rank ordering should remain nearly identical."
+            "De petites différences proviennent des procédures numériques distinctes (itérations "
+            "de puissance creuses avec critère d'arrêt L1 contre solveur linéaire/itération de la "
+            "bibliothèque avec sa propre tolérance) et de l'ordre d'accumulation en virgule flottante ; "
+            "l'ordre des rangs reste quasi identique."
         ),
     )

@@ -1,0 +1,116 @@
+{
+  "notebooks": [
+    {
+      "notebook": "01_dataset_exploration.ipynb",
+      "returncode": 0,
+      "duration_sec": 18.71,
+      "n_code_cells": 4,
+      "execution_counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "kernelspec": {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3"
+      },
+      "n_outputs": 4,
+      "n_png_images": 0,
+      "errors": [],
+      "success": true,
+      "log_file": "results\\logs\\notebooks\\01_dataset_exploration_nbconvert.log"
+    },
+    {
+      "notebook": "02_text_mining.ipynb",
+      "returncode": 0,
+      "duration_sec": 49.16,
+      "n_code_cells": 5,
+      "execution_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "kernelspec": {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3"
+      },
+      "n_outputs": 5,
+      "n_png_images": 0,
+      "errors": [],
+      "success": true,
+      "log_file": "results\\logs\\notebooks\\02_text_mining_nbconvert.log"
+    },
+    {
+      "notebook": "03_embedding_comparison.ipynb",
+      "returncode": 0,
+      "duration_sec": 104.66,
+      "n_code_cells": 4,
+      "execution_counts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "kernelspec": {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3"
+      },
+      "n_outputs": 9,
+      "n_png_images": 0,
+      "errors": [],
+      "success": true,
+      "log_file": "results\\logs\\notebooks\\03_embedding_comparison_nbconvert.log"
+    },
+    {
+      "notebook": "04_graph_pagerank.ipynb",
+      "returncode": 0,
+      "duration_sec": 41.66,
+      "n_code_cells": 5,
+      "execution_counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "kernelspec": {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3"
+      },
+      "n_outputs": 8,
+      "n_png_images": 0,
+      "errors": [],
+      "success": true,
+      "log_file": "results\\logs\\notebooks\\04_graph_pagerank_nbconvert.log"
+    },
+    {
+      "notebook": "05_experimental_results.ipynb",
+      "returncode": 0,
+      "duration_sec": 13.98,
+      "n_code_cells": 3,
+      "execution_counts": [
+        1,
+        2,
+        3
+      ],
+      "kernelspec": {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3"
+      },
+      "n_outputs": 14,
+      "n_png_images": 6,
+      "errors": [],
+      "success": true,
+      "log_file": "results\\logs\\notebooks\\05_experimental_results_nbconvert.log"
+    }
+  ],
+  "all_succeeded": true
+}

@@ -1,1 +1,1 @@
-"""Reusable Streamlit UI components."""
+"""Composants réutilisables de l'interface Streamlit."""

@@ -82,7 +82,7 @@ def run_convergence_analysis(cfg: Config | None = None) -> dict:
             "par alpha ; une valeur plus élevée d'alpha ralentit la convergence et accroît tant "
             "le nombre d'itérations que le temps CPU, tout en conservant davantage de poids à la "
             "structure des liens de citation par rapport à la téléportation."
-        ).replace("thecitation", "the citation"),
+        ),
     }
     write_json(out, tables_dir / "exp4_convergence.json")
     return out

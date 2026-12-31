@@ -1,4 +1,4 @@
-"""Configuration de la journalisation avec gestionnaires console et fichier rotatif."""
+"""Configuration de la journalisation (console + fichier rotatif)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def setup_logging(
     level: int = logging.INFO,
     log_to_file: bool = True,
 ) -> logging.Logger:
-    """Configurer et renvoyer un journaliseur nommé (idempotent)."""
+    """Configurer et retourner un logger nommé (opération idempotente)."""
     logger = logging.getLogger(name)
     if logger.handlers:
         return logger

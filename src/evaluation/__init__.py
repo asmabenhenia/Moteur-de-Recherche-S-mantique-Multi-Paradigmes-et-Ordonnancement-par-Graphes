@@ -1,1 +1,1 @@
-"""Four mandatory professor experiments with persisted charts and tables."""
+"""Quatre expériences obligatoires avec tableaux et graphiques persistés."""

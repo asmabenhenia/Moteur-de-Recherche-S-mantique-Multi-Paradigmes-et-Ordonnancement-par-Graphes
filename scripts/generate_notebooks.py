@@ -1,7 +1,8 @@
-"""Générer les cinq carnets Jupyter académiques (code seul, sans sorties fictives)."""
+"""Génération des cinq carnets Jupyter académiques (code seul, sans sorties fictives)."""
 
 from __future__ import annotations
 
+import platform
 import sys
 from pathlib import Path
 
@@ -14,7 +15,37 @@ if str(ROOT) not in sys.path:
 
 def new_notebook(title: str, intro: str, cells: list[tuple[str, str]]) -> nbf.NotebookNode:
     nb = nbf.v4.new_notebook()
-    nb.cells = [nbf.v4.new_markdown_cell(f"# {title}\n\n{intro}"), nbf.v4.new_code_cell("import sys\nfrom pathlib import Path\nROOT = Path.cwd()\nif ROOT.name == 'notebooks':\n    ROOT = ROOT.parent\nif str(ROOT) not in sys.path:\n    sys.path.insert(0, str(ROOT))\n\nfrom src.config import load_config\ncfg = load_config()\nprint('mode actif :', cfg.mode)")]
+    nb.metadata["kernelspec"] = {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3",
+    }
+    nb.metadata["language_info"] = {
+        "codemirror_mode": {"name": "ipython", "version": 3},
+        "file_extension": ".py",
+        "mimetype": "text/x-python",
+        "name": "python",
+        "nbconvert_exporter": "python",
+        "pygments_lexer": "ipython3",
+        "version": platform.python_version(),
+    }
+    bootstrap = (
+        "import sys\n"
+        "# Correctif Windows : charger torch AVANT sklearn/nltk/OGB pour éviter WinError 1114 (c10.dll).\n"
+        "# Aucun masquage d'erreur : si torch ne charge pas, l'exception remonte immédiatement.\n"
+        "import torch  # noqa: F401\n"
+        "from pathlib import Path\n"
+        "ROOT = Path.cwd()\n"
+        "if ROOT.name == 'notebooks':\n"
+        "    ROOT = ROOT.parent\n"
+        "if str(ROOT) not in sys.path:\n"
+        "    sys.path.insert(0, str(ROOT))\n"
+        "\n"
+        "from src.config import load_config\n"
+        "cfg = load_config()\n"
+        "print('Mode actif :', cfg.mode)"
+    )
+    nb.cells = [nbf.v4.new_markdown_cell(f"# {title}\n\n{intro}"), nbf.v4.new_code_cell(bootstrap)]
     for kind, source in cells:
         nb.cells.append(nbf.v4.new_markdown_cell(source) if kind == "md" else nbf.v4.new_code_cell(source))
     return nb
@@ -46,7 +77,7 @@ NOTEBOOKS = {
             ("md", "## 3. Recherche BM25"),
             ("code", "from src.text_mining.bm25 import BM25\nbm25 = BM25(k1=cfg.get('bm25.k1'), b=cfg.get('bm25.b')).fit(processed['tokens'].tolist(), processed['node_id'].tolist())\nq = 'graph neural network message passing'\nprint(bm25.search(q, top_k=10))"),
             ("md", "## 4. Comparaison des mots-clés : TextRank contre TF-IDF"),
-            ("code", "from src.text_mining.textrank import TextRank\nfrom src.text_mining.tfidf import TfidfModel\ntfidf = TfidfModel(cfg).fit_transform(processed['processed_text'].tolist())\nranker = TextRank(window_size=cfg.get('preprocessing.window_size'))\nfor i in range(3):\n    toks = processed['tokens'].iloc[i]\n    print('Titre :', processed['title'].iloc[i])\n    print('  TF-IDF :', tfidf.top_keywords(processed['processed_text'].iloc[i], 5))\n    print('  TextRank :', ranker.keywords(toks, 5))"),
+            ("code", "from src.text_mining.textrank import TextRank\nfrom src.text_mining.tfidf import TfidfModel\ntfidf_model = TfidfModel(cfg)\ntfidf_model.fit_transform(processed['processed_text'].tolist())\nranker = TextRank(window_size=cfg.get('preprocessing.window_size'))\nfor i in range(3):\n    toks = processed['tokens'].iloc[i]\n    print('Titre :', processed['title'].iloc[i])\n    print('  TF-IDF :', tfidf_model.top_keywords(processed['processed_text'].iloc[i], 5))\n    print('  TextRank :', ranker.keywords(toks, 5))"),
         ],
     ),
     "03_embedding_comparison.ipynb": (

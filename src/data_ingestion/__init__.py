@@ -1,1 +1,1 @@
-"""OGBN-Arxiv download, parsing, ID mapping and validation."""
+"""Téléchargement, lecture, correspondance des identifiants et validation d'OGBN-Arxiv."""

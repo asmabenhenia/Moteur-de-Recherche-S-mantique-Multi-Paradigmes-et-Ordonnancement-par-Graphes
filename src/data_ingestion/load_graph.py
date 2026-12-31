@@ -68,7 +68,7 @@ def load_node_mapping(raw_dir: Path) -> pd.DataFrame:
     if mapping["node_id"].duplicated().any():
         raise ValueError("node_id dupliqué dans la correspondance officielle")
     if mapping["paper_id"].duplicated().any():
-        raise ValueError("Duplicate paper_id in official mapping")
+        raise ValueError("paper_id dupliqué dans la correspondance officielle")
     logger.info(
         "Correspondance de nœuds chargée depuis %s : %d lignes, colonnes=%s",
         path.name, len(mapping), df.columns.tolist(),

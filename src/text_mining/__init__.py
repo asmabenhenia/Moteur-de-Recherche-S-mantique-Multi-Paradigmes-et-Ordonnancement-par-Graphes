@@ -1,1 +1,1 @@
-"""Classical IR: TF-IDF, BM25 and TextRank."""
+"""Recherche d'information classique : TF-IDF, BM25 et TextRank."""

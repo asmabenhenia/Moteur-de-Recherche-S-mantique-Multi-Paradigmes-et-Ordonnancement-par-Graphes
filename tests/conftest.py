@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import torch  # noqa: F401 - préchargement de torch avant sklearn/nltk/scipy sous Windows
 import numpy as np
 import pytest
 from scipy import sparse
@@ -42,7 +43,7 @@ def tiny_cfg(tmp_path) -> Config:
         "lsa": {"n_components": 3, "max_features": 500, "min_df": 1, "max_df": 1.0},
         "fasttext": {"vector_size": 8, "window": 3, "min_count": 1, "epochs": 3, "workers": 1, "seed": 42},
         "transformer": {"model_name": "sentence-transformers/all-MiniLM-L6-v2", "batch_size": 4},
-        "faiss": {"dev_index_type": "Flat", "full_index_type": "HNSW32", "ivf_nlist": 4, "ivf_m": 4, "ivf_nbits": 8},
+        "faiss": {"dev_index_type": "Flat", "full_index_type": "HNSW32", "ivf_nlist": 4, "ivf_m": 4, "ivf_nbits": 8, "ivf_nprobe": 2},
         "graph": {"alpha": 0.85, "tol": 1e-8, "max_iter": 200, "personalization_top_k": 2, "personalization_alpha": 0.85},
         "ranking": {"lambda1": 0.45, "lambda2": 0.35, "lambda3": 0.20, "normalization": "minmax", "candidate_pool": 10},
     }

@@ -101,7 +101,7 @@ def compute_collocations(
     bigram_df = compute_pmi(bi, uni, n=2, min_count=cfg.get("preprocessing.min_pmi_count", 5))
     trigram_df = compute_pmi(tri, uni, n=3, min_count=cfg.get("preprocessing.min_trigram_count", 3))
     logger.info(
-        "Collocations : %d unigrammes, %d bigrammes (PMI>=count), %d trigrammes (PMI>=count)",
+        "Collocations : %d unigrammes, %d bigrammes (PMI >= seuil), %d trigrammes (PMI >= seuil)",
         len(unigram_df), len(bigram_df), len(trigram_df),
     )
     return {"unigrams": unigram_df, "bigrams_pmi": bigram_df, "trigrams_pmi": trigram_df}

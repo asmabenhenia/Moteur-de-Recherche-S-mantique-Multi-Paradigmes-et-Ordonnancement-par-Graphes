@@ -83,15 +83,18 @@ transformer:
   normalize_embeddings: true
 
 faiss:
-  # « Flat » (exact) pour dev, « HNSW32 » ou « IVFPQ » pour full
+  # « Flat » (référence exacte) pour dev, « HNSW32 » ou « IVFPQ » pour full
   dev_index_type: "Flat"
   full_index_type: "HNSW32"
   hnsw_m: 32
   hnsw_ef_construction: 200
   hnsw_ef_search: 128
+  # IVFPQ : m est choisi automatiquement comme diviseur de dim le plus proche
+  # de ivf_m (300 -> 20, 384 -> 24), nlist est borné par >= 39 points/centroïde.
   ivf_nlist: 256
-  ivf_m: 16
+  ivf_m: 20
   ivf_nbits: 8
+  ivf_nprobe: 16
 
 graph:
   alpha: 0.85
