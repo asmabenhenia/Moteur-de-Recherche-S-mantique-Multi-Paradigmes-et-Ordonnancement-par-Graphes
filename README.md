@@ -218,7 +218,59 @@ python scripts/run_spark_textmining.py --limit 20000 --output-dir "$env:TEMP/spa
 python scripts/run_spark_textmining.py --master "local[4]" --driver-memory 4g --input-partitions 4 --output-dir /tmp/spark_stepA/run
 ```
 
-Chaque exécution Spark produit dans `<output_dir>` : `processed_documents.parquet` (15 colonnes au schéma historique), `unigrams.parquet`, `bigrams_pmi.parquet`, `trigrams_pmi.parquet`, `tfidf_keywords.parquet`, `tfidf_spark_model/spark_tfidf_model.json` (pont de vectorisation de requêtes `SparkTfidfQueryModel` utilisable sans JVM), `spark_run_report.json` (durées, schémas, mémoire, sondes workers) et `logs/spark_textmining.log`. Sous Windows (pas de `os.fork`), PySpark lance un processus worker Python neuf par tâche qui recharge NLTK/WordNet (~6 s à froid) : `preprocessing.spark.input_partitions` est donc réglé à `2` pour `local[2]` (mettre `4` pour `local[4]` sur Kaggle) afin de limiter le nombre de démarrages à froid. L'API `preprocess_corpus(cfg, use_spark=True, output_dir=...)` utilise le même moteur Spark sans repli ; seule la relecture finale de `processed_documents.parquet` en `pd.DataFrame` est faite pour compatibilité de signature.
+Chaque exécution Spark produit dans `<output_dir>` : `processed_documents.parquet` (15 colonnes au schéma historique), `unigrams.parquet`, `bigrams_pmi.parquet`, `trigrams_pmi.parquet`, `tfidf_keywords.parquet`, `tfidf_spark_model/spark_tfidf_model.json` (pont de vectorisation de requêtes `SparkTfidfQueryModel` utilisable sans JVM), `spark_run_report.json` (durées, schémas, mémoire, sondes workers) et `logs/spark_textmining.log`. Sous Windows (pas de `os.fork`), PySpark lance un processus worker Python neuf par tâche qui recharge NLTK/WordNet (~6 s à froid) : `preprocessing.spark.input_partitions` est donc réglé à `2` pour `local[2]` (mettre `4` pour `local[4]` sur Kaggle) afin de limiter le nombre de démarrages à froid. L'API `preprocess_corpus(cfg, use_spark=True, output_dir=...)` utilise le même moteur Spark sans repli ; par défaut elle calcule aussi le TF-IDF Spark et relit `processed_documents.parquet` en `pd.DataFrame` pour compatibilité de signature (paramètres optionnels `include_tfidf=False`, `return_dataframe=False` utilisés par l'orchestrateur ci-dessous).
+
+### Branchement PySpark du pipeline principal (`scripts/run_pipeline.py` et `scripts/run_experiments.py`)
+
+Lorsque **`preprocessing.spark.enabled: true`** dans le fichier désigné par la variable d'environnement `SEARCH_CONFIG`, les étapes du pipeline principal s'exécutent en PySpark et s'enchaînent **exclusivement via les dossiers de ce `SEARCH_CONFIG`** :
+
+- **`--stage preprocess`** : nettoyage, tokenisation, suppression des stop-words, lemmatisation, n-grammes et PMI/PPMI en PySpark. Écrit dans `paths.parquet_dir` : `processed_documents.parquet` (dossier Parquet natif Spark `part-*` + `_SUCCESS`), `unigrams.parquet`, `bigrams_pmi.parquet`, `trigrams_pmi.parquet` et `spark_run_report.json`. Le TF-IDF n'est volontairement pas calculé à cette étape (`include_tfidf=False`), et `documents.parquet` est lu en lecture seule.
+- **`--stage textmining`** : lit `<parquet_dir>/processed_documents.parquet` nativement avec `spark.read.parquet` (jamais `documents.parquet` en repli), calcule le **TF-IDF Spark** via `build_tfidf_spark` (seuils lus dans `lsa.min_df`, `lsa.max_df`, `lsa.max_features`), écrit **par Spark** `<parquet_dir>/tfidf_keywords.parquet` (colonnes `node_id`, `tfidf_keywords`, `tfidf_scores`) et sauvegarde le pont de requête `SparkTfidfQueryModel` dans `<models_dir>/tfidf_spark/spark_tfidf_model.json` ainsi que `textmining_spark_report.json` (`tfidf_engine: "spark"`, `sklearn_build_tfidf_used: false`, contrôle de parité top-5 entre le modèle de requête et la table Spark). La `SparkSession` est arrêtée avant d'ajuster **BM25** (`<models_dir>/bm25`) et **TextRank** (`<parquet_dir>/textrank_keywords.parquet`) localement à partir de ces sorties Spark et des tables PMI Spark. Aucun `models/tfidf/tfidf_vectorizer.pkl` ni `tfidf_matrix.npz` (artefacts du TF-IDF scikit-learn) n'est créé.
+- **Étapes aval (`embeddings`, `graph`, `search`, `run_experiments.py`)** : lisent les documents prétraités, mots-clés TF-IDF Spark, TextRank, PMI, BM25, arêtes, plongements et PageRank depuis `cfg.path(...)` (donc depuis les dossiers du `SEARCH_CONFIG`). En mode Spark, `--stage search` exige `models/tfidf_spark/spark_tfidf_model.json` et ajoute à chaque requête ses mots-clés `tfidf_spark_keywords` calculés par `SparkTfidfQueryModel` dans `results/tables/search_results_<méthode>.json`.
+
+**Sécurité et interdiction de tout repli silencieux :**
+
+- `preprocessing.spark.enabled` reste **`false` par défaut** dans `configs/config.yaml` afin de préserver les artefacts `dev` existants.
+- En mode Spark, avant même `cfg.ensure_dirs()` et l'ouverture de tout fichier journal, `run_pipeline.py` refuse (`code retour 1`) tout dossier de sortie (`parquet_dir`, `models_dir`, `indexes_dir`, `results_dir`, `processed_dir`, `raw_dir`, `logs_dir`, etc.) qui coïncide avec, contient ou est contenu dans un dossier protégé du dépôt (`data/`, `models/`, `indexes/`, `results/`, racine du projet). `run_experiments.py` applique la même garde à `logs_dir`, `tables_dir` et `figures_dir`. Les journaux sont écrits dans `<logs_dir>/pipeline.log` et `<logs_dir>/experiments.log` du `SEARCH_CONFIG`.
+- Tout échec de démarrage Java/Spark (ex. `SEARCH_SPARK_JAVA_HOME` ou `preprocessing.spark.java_home` invalide), tout dossier Spark manquant ou toute exception d'étape produit une erreur explicite en français et un **code retour non nul (`1`)**, sans aucun repli vers pandas, `documents.parquet` ou le TF-IDF scikit-learn.
+
+Exemple d'exécution étape par étape avec un `SEARCH_CONFIG` isolé (tous les `paths.*` du YAML pointant vers un dossier extérieur au projet, pré-rempli avec une copie de `documents.parquet` et `edges.parquet` dans `<iso>/parquet/`) :
+
+```powershell
+$env:SEARCH_CONFIG = "C:/chemin/hors_projet/iso/config_stepB.yaml"
+# Dans ce YAML : mode: "dev" et preprocessing.spark.enabled: true
+#               paths.logs_dir = <iso>/logs, parquet_dir = <iso>/parquet, etc.
+
+python scripts/run_pipeline.py --mode dev --stage preprocess
+python scripts/run_pipeline.py --mode dev --stage textmining
+python scripts/run_pipeline.py --mode dev --stage embeddings --methods lsa
+python scripts/run_pipeline.py --mode dev --stage embeddings --methods fasttext
+python scripts/run_pipeline.py --mode dev --stage embeddings --methods transformer
+python scripts/run_pipeline.py --mode dev --stage graph
+python scripts/run_pipeline.py --mode dev --stage search --search-method transformer
+python scripts/run_experiments.py --mode dev --experiments 1 2 3 4
+```
+
+**Validation réelle étape par étape sur les 20 000 documents** (Windows 10, 8 Go de RAM, `local[2]`, `input_partitions: 2`, `shuffle_partitions: 8`, Java `1.8.0_481` sélectionné automatiquement, `SEARCH_CONFIG` isolé hors projet pointant vers une copie de `documents.parquet` dont le SHA-256 est resté identique avant/après : `61616e26…91b455b`). Chaque ligne ci-dessous correspond à un processus séparé :
+
+| Étape / commande (`--mode dev`) | Code retour | Durée wall processus (durée interne d'étape) | Sorties réellement produites dans les dossiers du `SEARCH_CONFIG` |
+|---|---|---|---|
+| `--stage preprocess` | 0 | 91,83 s (81,58 s moteur / 82,57 s étape) | `parquet/processed_documents.parquet` **dossier Spark** (`part-*` + `_SUCCESS`, 20 000 lignes, 15 colonnes) ; `unigrams.parquet` (54 476), `bigrams_pmi.parquet` (54 232), `trigrams_pmi.parquet` (24 558) en dossiers Spark ; `spark_run_report.json` ; pic RSS arbre ≈ 1 749 Mo ; **aucun** `tfidf_keywords.parquet` à ce stade |
+| `--stage textmining` | 0 | 215,44 s (207,01 s étape) | `parquet/tfidf_keywords.parquet` **dossier écrit par Spark** (20 000 lignes, vocab 120 000, TF-IDF calcul+écriture+relecture = 110,75 s) ; `models/tfidf_spark/spark_tfidf_model.json` + `textmining_spark_report.json` (`tfidf_engine: "spark"`, `sklearn_build_tfidf_used: false`, parité `SparkTfidfQueryModel` **200/200** top-5 exacts, Jaccard moyen 1,0) ; `models/bm25` (vocab 54 476, 3,13 s) et `parquet/textrank_keywords.parquet` (20 000 lignes, 73,40 s) après arrêt de la JVM ; **aucun** `models/tfidf` ni `tfidf_vectorizer.pkl`/`tfidf_matrix.npz` |
+| `--stage embeddings --methods lsa` | 0 | 101,64 s (85,24 s étape) | 20 000 vecteurs lus depuis `<parquet_dir>/processed_documents.parquet` (`documents_source` vérifié), `models/lsa/*` et `indexes/lsa/faiss.index` (`embedding_stats_lsa.json`) |
+| `--stage embeddings --methods fasttext` | 0 | 203,36 s (entraînement 137,19 s, encodage 15,18 s) | 20 000 vecteurs lus depuis `<parquet_dir>/processed_documents.parquet`, `models/fasttext/*` et `indexes/fasttext/faiss.index` (`embedding_stats_fasttext.json`) |
+| `--stage embeddings --methods transformer` | 0 | 1 582,72 s (1 563,75 s étape, encodage 1 508,93 s) | 20 000 vecteurs (384 dims) lus depuis `<parquet_dir>/processed_documents.parquet`, `models/transformer/*` et `indexes/transformer/faiss.index` (`embedding_stats_transformer.json`) |
+| `--stage graph` | 0 | 16,26 s (2,96 s étape) | 15 974 arêtes lues depuis `<parquet_dir>/edges.parquet`, PageRank convergé (58 itérations, L1 = 9,4·10⁻⁷, Spearman NetworkX = 0,9999999998), `processed/global_pagerank.npy` (169 343 nœuds car `dataset.expected_nodes` de la config) |
+| `--stage search --search-method lsa` | 0 | 20,01 s (11,45 s étape) | 20 000 documents, 20 000 BM25 et 20 000 TextRank lus, 10 requêtes, `tfidf_spark_model_used_for_query_keywords: true`, `results/tables/search_results_lsa.{json,csv}` |
+| `--stage search --search-method transformer` | 0 | 65,83 s (44,86 s étape) | 20 000 documents lus, 10 requêtes avec index FAISS Transformer, `tfidf_spark_keywords` via `SparkTfidfQueryModel`, `results/tables/search_results_transformer.{json,csv}` |
+| `run_experiments.py --mode dev --experiments 1 2 3 4` | 0 | 143,04 s (exp. 1 = 83,10 s, exp. 2 = 28,90 s, exp. 3 = 2,78 s, exp. 4 = 6,50 s) | Les 18 tableaux et 6 figures dans `<tables_dir>` et `<figures_dir>` isolés ; `logs/experiments.log` et `logs/experiment_timings.json` ; les mots-clés TF-IDF de l'exp. 3 correspondent **20/20** à ceux du Parquet Spark |
+
+**Tests négatifs réels exécutés sur la même configuration 20k (tous refusés, aucun repli) :**
+
+- `parquet_dir` pointant vers `data/parquet` du projet (`--stage preprocess`) : **code retour 1** en 12,18 s, `Écriture Spark refusée : ... est protégé`, avant toute ouverture de log ou démarrage Spark ;
+- `logs_dir` pointant vers `results/logs` du projet : **code retour 1** en 17,52 s (`logs_dir` protégé) ; `results/logs/pipeline.log` du projet est resté à 1 757 octets (date de modification inchangée) ;
+- `SEARCH_SPARK_JAVA_HOME=C:\java_inexistant_stepB_999` sur `--stage preprocess` et `--stage textmining` : **code retour 1** (19,96 s et 7,11 s), `Aucun repli vers un autre Java ni vers pandas n'a été effectué`, aucun `tfidf_keywords.parquet` créé ;
+- incident transitoire observé lors d'une première tentative `preprocess` : `java.net.SocketException: Connection reset` (`[TASK_WRITE_FAILED]`, mort brutale d'un worker Python UDF sous pression mémoire Windows) → **code retour 1 en 108,44 s avec message explicite « Aucun repli vers pandas n'a été effectué »** ; l'exécution suivante, à code et configuration identiques, a réussi (`EXIT_CODE: 0`, tableau ci-dessus). Un pic transitoire de *commit* Windows a aussi été mesuré pendant l'entraînement FastText (`MIN_RAM_AVAIL` très faible en fin de chargement `vectors_ngrams`, mémoire intégralement libérée à la fin du processus).
 
 ---
 
@@ -410,7 +462,7 @@ Résultats vérifiés sur l'état actuel du dépôt :
 
 1. **Absence de jugements de pertinence humains** : les expériences mesurent des statistiques de graphe, des accords lexicaux/sémantiques et l'efficacité ; aucun nDCG ni MAP n'est revendiqué et aucun article n'est qualifié de « fondamental » sans preuve observée (degré entrant / PageRank).
 2. **Exécution complète en mode `dev` uniquement** : le corpus complet (169 343 articles) a été validé à l'intégration, mais les embeddings, index et expériences en mode `full` n'ont pas été générés ; l'encodage CPU de `all-MiniLM-L6-v2` sur 169 343 textes demanderait plusieurs heures.
-3. **Chemin Spark exécuté séparément du chemin `dev` par défaut** : PySpark a été exécuté et validé sur 200 et 20 000 documents vers des dossiers isolés (avec Java 8 sélectionné automatiquement à la place de Java 26, pic RSS de l'arbre de processus ≈ 2,0 Go sur le test 20 000), mais `preprocessing.spark.enabled: false` reste le défaut afin de préserver les artefacts `dev` existants. Sous Windows, le mode worker non-daemon (processus Python recréés par tâche) limite l'intérêt de multiplier les partitions de petites tâches ; le passage à l'échelle complète (169 343 documents en mode `full` ou en cluster) n'a pas été lancé ici.
+3. **Chemin Spark branché sur le pipeline principal mais désactivé par défaut** : PySpark est branché de bout en bout dans `run_pipeline.py` et `run_experiments.py` dès que `preprocessing.spark.enabled: true` avec un `SEARCH_CONFIG` isolé (prétraitement Spark, TF-IDF Spark et `SparkTfidfQueryModel` dans `textmining`, étapes aval lisant ces sorties), et a été validé étape par étape sur **20 000 documents** vers un dossier isolé hors projet (avec Java 8 sélectionné automatiquement à la place de Java 26). `preprocessing.spark.enabled: false` reste le défaut afin de préserver les artefacts `dev` historiques. Sous Windows, le mode worker non-daemon (processus Python recréés par tâche) et la RAM limitée (8 Go, pics de commit Windows observés lors de FastText et des UDF Spark) imposent un parallélisme prudent (`local[2]`, `input_partitions: 2`) ; le passage à l'échelle complète (169 343 documents en mode `full` ou en cluster) n'a pas été lancé ici.
 4. **Recalibrage relatif au pool de candidats** : les scores min-max dépendent de l'ensemble repris, donc `final_score` n'est pas comparable en valeur absolue entre deux requêtes.
 5. **Index HNSW32 / IVFPQ non testés sur le corpus réel** : seuls `Flat` (dev) et des tests unitaires synthétiques ont été exécutés.
 6. **Carnets Jupyter non exécutés** : les cellules de code sont fournies sans sorties enregistrées.
@@ -418,7 +470,7 @@ Résultats vérifiés sur l'état actuel du dépôt :
 **Perspectives :**
 
 - Exécuter le pipeline complet en mode `full` et produire les quatre expériences sur 169 343 documents ;
-- Étendre l'exécution du pipeline textuel PySpark au corpus complet en mode `full` (ou sur Kaggle / cluster) avec `scripts/run_spark_textmining.py` vers un stockage isolé, puis comparer les mots-clés TF-IDF Spark et sklearn en aval ;
+- Étendre l'exécution du pipeline principal en mode Spark (`preprocessing.spark.enabled: true` + `SEARCH_CONFIG` isolé, ou `scripts/run_spark_textmining.py`) au corpus complet en mode `full` (ou sur Kaggle / cluster avec davantage de RAM) et comparer systématiquement les mots-clés TF-IDF Spark et sklearn en aval ;
 - Entraîner un modèle de classement supervisé (Learning to Rank) à partir de jugements de pertinence ;
 - Évaluer la compression IVF-PQ sur le corpus complet et mettre en place une indexation incrémentale ;
 - Exécuter les carnets Jupyter et rédiger le rapport final à partir des tableaux réels de `results/tables/`.
