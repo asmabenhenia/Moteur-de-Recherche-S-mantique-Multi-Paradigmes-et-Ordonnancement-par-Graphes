@@ -109,9 +109,9 @@ src/
 ├── config.py                    # Chargement YAML, chemins, modes dev/full
 ├── data_ingestion/              # download_dataset, load_graph, load_text, integrate_dataset, validate_dataset
 ├── preprocessing/               # text_cleaning, tokenization, stopwords, lemmatization, collocations, pipeline
-├── text_mining/                 # tfidf, bm25, textrank
+├── text_mining/                 # tfidf, bm25, textrank (fusion de termes composés adjacents incluse), spark_tfidf
 ├── embeddings/                  # lsa, fasttext_embeddings, transformer_embeddings, vector_index
-├── graph/                       # graph_builder, pagerank_scratch, pagerank_library, personalized_pagerank
+├── graph/                       # graph_builder, pagerank_scratch, pagerank_library, pagerank_graphframes, personalized_pagerank
 ├── ranking/                     # score_normalization, hybrid_ranking, search_engine
 ├── evaluation/                  # 4 expériences obligatoires
 └── utils/                       # logging_config, file_utils, torch_compat
@@ -120,7 +120,7 @@ app/                             # streamlit_app.py, pages/1..5_*.py, components
 scripts/                         # setup_environment, run_pipeline, run_experiments, validate_project, generate_notebooks
 configs/                         # config.yaml, queries.json
 notebooks/                       # 5 carnets Jupyter (code + commentaires en français)
-tests/                           # 33 tests unitaires
+tests/                           # Tests unitaires et d'intégration (voir section 18 pour le décompte réel exécuté)
 results/                         # tables/, figures/, logs/
 data/                            # raw/, processed/, parquet/
 models/                          # tfidf, bm25, lsa, fasttext, transformer
@@ -137,6 +137,7 @@ indexes/                         # lsa, fasttext, transformer
 | Données et calcul scientifique | `numpy 1.26.4`, `pandas 2.2.2`, `scipy 1.13.1`, `scikit-learn 1.5.0`, `pyarrow 25.0.1` |
 | Acquisition OGB / graphe | `ogb 1.3.6`, `torch 2.14.1` (CPU), `networkx 3.4.2` |
 | Prétraitement distribué | `pyspark 3.5.3`, `nltk 3.10.4`, `gensim 4.3.3` |
+| PageRank distribué (optionnel, Step C) | GraphFrames `io.graphframes:graphframes-spark3_2.12:0.9.0-spark3.5` (jar JVM officiel Maven Central + bindings Python officiels du tag GitHub `v0.9.0`, fournis **hors dépôt** après accord explicite, jamais installés via `pip` ni téléchargés automatiquement) |
 | Plongements et indexation | `sentence-transformers 5.3.0`, `transformers 5.3.0`, `faiss-cpu 1.13.2` |
 | Application et visualisation | `streamlit 1.65.0`, `matplotlib 3.8.3`, `seaborn 0.13.2`, `jupyter 1.1.1`, `pytest 9.2.0` |
 
@@ -282,7 +283,12 @@ python scripts/run_experiments.py --mode dev --experiments 1 2 3 4
   `IDF(t) = log(1 + (N − df(t) + 0,5)/(df(t) + 0,5))`
   `score(q,d) = Σ_{t∈q} IDF(t) · tf(t,d)(k₁+1) / [tf(t,d) + k₁(1 − b + b·|d|/avgdl)]`, avec `k₁ = 1,5`, `b = 0,75`.
   Index inversé creux (CSR) ; les requêtes subissent exactement la même tokenisation/lemmatisation qu'à l'indexation.
-- **TextRank (depuis zéro)** : graphe de co-occurrence non orienté pondéré construit avec une fenêtre glissante `W = 4` et un poids `Σ 1/distance`, puis itérations de puissance PageRank sur les mots ; les 5 meilleurs mots sont enregistrés par document. Un complément de détection d'expressions à fort PMI est calculé séparément pour l'analyse (Expérience 3), sans remplacer le classement TextRank central.
+- **TextRank (depuis zéro) avec fusion de termes composés adjacents (Step C)** : graphe de co-occurrence non orienté pondéré construit avec une fenêtre glissante `W = 4` et un poids `Σ 1/distance`, puis itérations de puissance PageRank sur les mots (`TextRank.rank()` inchangé, somme des scores = 1). À partir de ce classement, `TextRank.keywords(..., merge_compounds=True)` fusionne les mots-clés adjacents en **termes composés** (top 5 par document) :
+  - **Pool de candidats** : les `max(3 × top_k, 15)` meilleurs unigrammes du classement TextRank ;
+  - **Candidats composés** : n-grammes **strictement contigus** dans la séquence de jetons du document (longueur 2 à `textrank_max_phrase_len = 3`, donc bigrammes et trigrammes) dont **tous** les mots appartiennent au pool et qui apparaissent **au moins `textrank_min_compound_count = 2` fois** côte à côte dans le document (la récurrence évite les paires fortuites de mots simplement voisins dans la fenêtre `W = 4` ; un filtre PMI dur n'est pas appliqué car il éliminerait des collocations fréquentes comme `neural network` au profit de bigrammes rares mais corrélés) ;
+  - **Score d'un composé** : `moyenne(scores TextRank des constituants) × (1 + ln(nombre d'occurrences adjacentes))`, puis tri déterministe ;
+  - **Sélection gloutonne sans chevauchement** : on retient les meilleurs composés sans partager de mot constituant entre composés retenus ; on complète ensuite jusqu'à **exactement `top_k = 5`** termes avec les meilleurs unigrammes non utilisés (dès que le document possède au moins 5 unigrammes distincts) ;
+  - **Rétrocompatibilité et colonnes** : `merge_compounds=False` (ou `preprocessing.textrank_merge_compounds: false`) reproduit exactement l'ancien top-5 d'unigrammes ; le Parquet `textrank_keywords.parquet` conserve les 4 mêmes colonnes (`node_id`, `textrank_keywords`, `textrank_scores`, `textrank_pmi_phrases`) et les expressions PMI sont toujours calculées séparément dans `textrank_pmi_phrases`.
 
 ---
 
@@ -357,10 +363,29 @@ Les dix requêtes de référence figurent dans `configs/queries.json` (3 synonym
 
 - *Expérience 1* : LSA 45,885 s d'entraînement / 1,580 s d'encodage / 24,16 Mo / 103,383 ms par requête ; FastText 148,262 s / 15,101 s / 24,16 Mo / 5,736 ms ; Transformer 0 s (préentraîné) / 1 507,462 s / 30,88 Mo / 16,807 ms. Chevauchement Top-10 : LSA↔Transformer 0,1365 ; LSA↔FastText 0,0859 ; FastText↔Transformer 0,0773.
 - *Expérience 2* : degré entrant moyen du Top-10 A = 3,68, B = 7,26, C = 4,61 ; PageRank global moyen A = 2,08e-5, B = 4,22e-5 ; déplacement moyen des documents B/C dans le Top-10 de A : 9,20 / 7,88. Le PageRank personnalisé ayant une échelle propre, ses valeurs absolues ne sont pas comparables numériquement à celles du PageRank global.
-- *Expérience 3* : Jaccard moyen 0,1845 ; expressions multi-mots moyennes 2,8 (TF-IDF) contre 0,0 (TextRank) ; couverture du titre 0,13 contre 0,29 ; 2 documents avec expressions PPMI.
+- *Expérience 3* (artefacts historiques `results/` produits avant la fusion en termes composés, non régénérés) : Jaccard moyen 0,1845 ; expressions multi-mots moyennes 2,8 (TF-IDF) contre 0,0 (TextRank) ; couverture du titre 0,13 contre 0,29 ; 2 documents avec expressions PPMI.
 - *Expérience 4* : `α = 0,5` → 15 itérations (0,3168 s, L1 = 5,59e-7) ; `α = 0,85` → 58 (0,9502 s, 9,40e-7) ; `α = 0,95` → 162 (2,6989 s, 9,82e-7) ; convergence atteinte dans les trois cas.
 
 Ces mesures sont spécifiques au sous-ensemble `dev` et à la machine d'exécution ; elles ne doivent pas être présentées comme des résultats du mode `full`.
+
+### Expérience 3 relancée avec TextRank à termes composés sur le 20k Spark isolé (Step C)
+
+Exécution réelle sur la configuration `SEARCH_CONFIG` isolée (`spark.enabled: true`, 20 000 documents prétraités par Spark), **sans relancer `textmining` ni les embeddings** : seule la fonction `extract_textrank_keywords(cfg)` a été rejouée pour réécrire `<parquet_dir>/textrank_keywords.parquet` à partir du `processed_documents.parquet` Spark existant (100,93 s pour 20 000 documents ; `tfidf_keywords.parquet` et `models/tfidf_spark` vérifiés strictement inchangés par horodatage et taille avant/après), puis `python scripts/run_experiments.py --mode dev --experiments 3` (`EXIT_CODE = 0`, 2,02 s d'étape, 13,46 s wall de sous-processus). Sauvegarde préalable des anciens artefacts exp. 3 conservée hors projet dans `<iso>/backup_before_stepC/`.
+
+| Indicateur (20 documents de l'exp. 3, graine 42) | Avant (TextRank unigrammes) | Après (TextRank + termes composés adjacents) | TF-IDF Spark (référence) |
+|---|---|---|---|
+| Nombre moyen d'expressions multi-mots par document | **0,0** | **1,95** | 2,5 |
+| Jaccard moyen TextRank ↔ TF-IDF | 0,1871 | **0,2034** | — |
+| Couverture exacte du titre — TextRank | 0,34 | **0,13** | 0,17 |
+| Nombre moyen de mots-clés par document (corpus entier, 20 000 docs) | 5,0 | **5,0** (min = max = 5, **0 document < 5**) | 5,0 |
+| Termes composés moyens par document (corpus entier, 20 000 docs) | 0,0 | **2,6491** (19 445 docs / 20 000 ont ≥ 1 composé, soit 97,2 %) | — |
+| Mots-clés TF-IDF de l'exp. 3 identiques au Parquet Spark | 20/20 | **20/20** | — |
+| Documents avec expressions PPMI | 3 | 3 (colonne PMI inchangée) | — |
+
+**Lecture honnête des résultats :**
+- La fusion remplit son objectif : TextRank produit désormais des expressions multi-mots réelles et propres au corpus scientifique (ex. `trust management`, `noise level`, `similarity rating`, `image orientation`, `learn feature`), en moyenne **1,95** par document sur l'exp. 3 (contre 0,0 auparavant), et l'accord Jaccard avec TF-IDF progresse légèrement (0,1871 → 0,2034) sans jamais atteindre l'égalité avec TF-IDF (attendu : les deux méthodes classent différemment).
+- La baisse de `mean_textrank_title_coverage` (0,34 → 0,13) est **structurelle à la métrique**, pas une perte de pertinence sémantique : dans `src/evaluation/textrank_evaluation.py`, `title_words = set(str(row.title).lower().split())` ne contient que des **mots isolés sans espace**, non lemmatisés et issus du titre brut. Un terme composé contenant une espace (ex. `"noise level"`) ne peut donc **mathématiquement jamais** appartenir à `title_words` ; seuls les unigrammes restants peuvent correspondre (et uniquement à forme exacte minuscule près). Cette métrique n'est pas modifiée afin de conserver la comparabilité du protocole historique.
+- `--experiments 3` réécrit `<logs_dir>/experiment_timings.json` avec l'entrée `exp3` seule (comportement normal du script pour une sélection partielle).
 
 ---
 
@@ -387,6 +412,10 @@ python run.py --mode dev --stage embeddings
 
 # 7. Graphe + PageRank depuis zéro + comparaison NetworkX
 python run.py --mode dev --stage graph
+
+# 7bis. Optionnel (Step C) : PageRank distribué GraphFrames vs from-scratch
+#       (exige SEARCH_CONFIG isolé avec spark.enabled: true + jar/bindings GraphFrames fournis)
+python scripts/run_pipeline.py --mode dev --stage graphframes
 
 # 8. Quatre expériences obligatoires
 python run.py --mode dev --stage experiments
