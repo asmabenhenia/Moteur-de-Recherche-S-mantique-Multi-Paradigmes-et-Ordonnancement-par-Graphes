@@ -5,17 +5,20 @@ Deux modes explicitement distincts, sans jamais basculer silencieusement de l'un
   chemin historique pandas/NLTK, écrit les fichiers Parquet du dossier configuré ;
 - mode Spark demandé (``use_spark=True`` ou ``preprocessing.spark.enabled: true``) :
   tout est calculé et écrit en PySpark (nettoyage, tokenisation, stopwords, lemmatisation,
-  n-grammes, PMI/PPMI, TF-IDF) dans un **dossier isolé** validé par ``ensure_safe_output_dir``.
-  Les artefacts ``data/parquet`` du projet ne sont jamais modifiés par ce chemin. Pour
-  préserver la signature historique ``-> pd.DataFrame`` de ``preprocess_corpus``, seul le
-  Parquet final ``processed_documents.parquet`` déjà écrit par Spark est relu à la fin ;
-  pour les gros corpus, préférer directement ``run_spark_text_pipeline`` ou le script
-  ``scripts/run_spark_textmining.py`` qui ne chargent jamais le corpus dans un DataFrame pandas.
+  n-grammes, PMI/PPMI, et TF-IDF sauf ``include_tfidf=False``) dans un dossier validé par
+  ``ensure_safe_output_dir`` (jamais un dossier protégé du projet).
+  Par défaut (API historique ``preprocess_corpus(cfg, use_spark=True, output_dir=...)``), le
+  TF-IDF Spark est inclus et le Parquet final est relu en ``pd.DataFrame``. L'étape
+  ``preprocess`` de ``scripts/run_pipeline.py`` appelle cette fonction avec
+  ``include_tfidf=False`` et ``return_dataframe=False`` pour écrire directement dans
+  ``cfg.path('parquet_dir')`` (pointé par ``SEARCH_CONFIG`` hors projet) sans recalculer le
+  TF-IDF : celui-ci est produit exclusivement par l'étape ``textmining`` en PySpark.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -41,13 +44,26 @@ def preprocess_corpus(
     use_spark: bool | None = None,
     output_dir: Path | str | None = None,
     limit: int | None = None,
-) -> pd.DataFrame:
+    *,
+    include_tfidf: bool = True,
+    return_dataframe: bool = True,
+    allow_input_sibling: bool = False,
+) -> pd.DataFrame | dict[str, Any]:
     """Nettoyer, tokeniser, lemmatiser, extraire les n-grammes et calculer les collocations par PMI.
 
     - ``use_spark=True`` (ou ``preprocessing.spark.enabled: true``) : exécute PySpark de bout
-      en bout SANS repli silencieux et écrit toutes les sorties dans ``output_dir`` s'il est
-      fourni (sinon dans un dossier isolé sous le dossier temporaire système). Toute erreur
-      Java/Spark lève une exception en français. Ne touche jamais ``data/parquet``.
+      en bout SANS repli silencieux et écrit les sorties dans ``output_dir`` s'il est fourni
+      (sinon dans un dossier isolé sous le dossier temporaire système). Toute erreur Java/Spark
+      lève une exception en français. Ne touche jamais les dossiers protégés du projet.
+    - ``include_tfidf=False`` (Spark uniquement) : calcule et écrit uniquement
+      ``processed_documents.parquet`` et les tables PMI ; le TF-IDF Spark est alors calculé
+      par l'étape ``textmining``. En mode pandas local, ``include_tfidf`` est sans objet (le
+      chemin local historique n'a jamais produit de TF-IDF dans cette fonction).
+    - ``return_dataframe=False`` (Spark uniquement) : renvoie le dictionnaire de métadonnées
+      ``summary`` au lieu de recharger tout le Parquet dans un DataFrame pandas.
+    - ``allow_input_sibling=True`` : autorise ``documents.parquet`` à se trouver dans le dossier
+      de sortie (lecture seule de ce fichier précis, aucune autre entrée dans ce dossier n'est
+      lue comme source). Réservé aux dossiers ``parquet_dir`` validés hors projet.
     - ``use_spark=False`` (défaut de ``configs/config.yaml``) : exécute le traitement local
       pandas historique et écrit dans ``cfg.path('parquet_dir')`` (ou ``output_dir``).
     """
@@ -68,20 +84,24 @@ def preprocess_corpus(
             input_path=source_path if source_path.exists() else None,
             cfg=cfg,
             project_root=cfg.project_root,
+            allow_input_sibling=allow_input_sibling,
         )
         summary = run_spark_text_pipeline(
             cfg,
             output_dir=safe_dir,
             input_path=source_path,
             limit=limit,
+            skip_tfidf=not include_tfidf,
+            allow_input_sibling=allow_input_sibling,
         )
         logger.info(
-            "Prétraitement Spark terminé dans le dossier isolé %s (PMI=%s, TF-IDF lignes=%s) ; "
-            "relecture pandas uniquement du Parquet final pour compatibilité du type de retour.",
+            "Prétraitement Spark terminé dans %s (PMI=%s, TF-IDF calculé à ce stade=%s).",
             safe_dir,
             summary["collocations_rows"],
-            summary["tfidf_keywords_rows"],
+            include_tfidf,
         )
+        if not return_dataframe:
+            return summary
         return read_parquet(safe_dir / "processed_documents.parquet")
 
     # Mode local pandas explicite (chemin historique).

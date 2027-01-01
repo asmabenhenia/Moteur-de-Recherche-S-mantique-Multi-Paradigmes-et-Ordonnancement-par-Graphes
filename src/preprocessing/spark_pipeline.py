@@ -13,10 +13,11 @@ Exécution réellement distribuée dans les workers PySpark :
 7. arrêt de la session **uniquement à la fin** si elle appartient à cet appel (jamais avant
    la lemmatisation ou la PMI).
 
-Sécurité des sorties : ``ensure_safe_output_dir`` refuse toute écriture dans les dossiers
-``dev``/``full`` du projet (``data/parquet``, ``data/processed``, ``models``, ``indexes``,
-``results``, etc.) ou tout chevauchement avec le fichier d'entrée. Aucun repli silencieux
-vers pandas n'existe dans ce module.
+Sécurité des sorties : ``ensure_safe_output_dir`` refuse toujours toute écriture dans les
+dossiers ``dev``/``full`` du dépôt (``data/parquet``, ``data/processed``, ``models``, ``indexes``,
+``results``, etc.) ou tout chevauchement destructif avec l'entrée. Les dossiers d'une
+configuration isolée (``SEARCH_CONFIG`` hors projet) sont autorisés lorsqu'ils sont passés
+explicitement (étapes du pipeline principal). Aucun repli silencieux vers pandas n'existe.
 """
 
 from __future__ import annotations
@@ -78,17 +79,24 @@ def protected_directories(cfg: Config | None = None, project_root: Path | str | 
     protected.add(root.resolve())
 
     if cfg is not None:
-        # Protéger également les chemins d'artefacts déclarés dans une configuration personnalisée.
-        for key in ("parquet_dir", "processed_dir", "raw_dir", "models_dir", "indexes_dir", "results_dir"):
+        # Protéger les chemins déclarés dans la configuration UNIQUEMENT lorsqu'ils se trouvent
+        # dans le dépôt du projet. Lorsqu'un fichier SEARCH_CONFIG isole redirige parquet_dir,
+        # models_dir, etc. vers un dossier hors projet, ces dossiers sont précisément les
+        # destinations de sortie autorisées (et ne doivent donc pas être marqués protégés).
+        for key in (
+            "parquet_dir", "processed_dir", "raw_dir", "models_dir", "indexes_dir",
+            "results_dir", "figures_dir", "tables_dir", "logs_dir",
+        ):
             try:
                 p = cfg.path(key).resolve()
             except KeyError:
                 continue
-            protected.add(p)
             if _is_inside(p, root):
                 protected.add(p)
         try:
-            protected.add(cfg.path("queries_file").resolve().parent)
+            q_parent = cfg.path("queries_file").resolve().parent
+            if _is_inside(q_parent, root):
+                protected.add(q_parent)
         except KeyError:
             pass
     return sorted(protected, key=lambda p: len(str(p)))
@@ -99,12 +107,20 @@ def ensure_safe_output_dir(
     input_path: Path | str | None = None,
     cfg: Config | None = None,
     project_root: Path | str | None = None,
+    *,
+    allow_input_sibling: bool = False,
 ) -> Path:
     """Valider qu'un dossier de sortie Spark est isolé et n'écrase ni ``dev`` ni l'entrée.
 
     Lève ``ValueError`` (en français, avant toute écriture ou création de dossier) si le
     dossier demandé est un dossier protégé du projet, un de ses descendants ou un ancêtre,
     ou s'il chevauche le chemin d'entrée. Renvoie le chemin résolu en cas de succès.
+
+    ``allow_input_sibling=True`` (réservé à l'étape ``preprocess`` du pipeline principal)
+    autorise ``input_path`` à être un fichier situé dans ``output_dir`` — typiquement
+    ``<parquet_dir>/documents.parquet`` lu en lecture seule pendant que Spark écrit
+    ``<parquet_dir>/processed_documents.parquet`` et les tables PMI dans ``<parquet_dir>``.
+    Les protections contre l'écrasement des artefacts du projet restent intégralement actives.
     """
     if output_dir is None or not str(output_dir).strip():
         raise ValueError("Un dossier de sortie isolé (--output-dir / output_dir) est obligatoire en mode Spark.")
@@ -118,7 +134,7 @@ def ensure_safe_output_dir(
             raise ValueError(
                 f"Écriture Spark refusée : le dossier de sortie {out} est protégé (artefacts dev/projet "
                 f"ou code) ; il coïncide avec ou se situe dans {prot}. Choisir un dossier isolé hors du projet "
-                "(par exemple sous le dossier temporaire système)."
+                "(par exemple sous le dossier temporaire système, ou un chemin hors projet dans SEARCH_CONFIG)."
             )
     # Interdire aussi que output_dir soit un ancêtre d'un dossier protégé (ex. racine C:\ ou racine du projet).
     for prot in prot_dirs:
@@ -130,7 +146,13 @@ def ensure_safe_output_dir(
 
     if input_path is not None:
         inp = Path(input_path).expanduser().resolve()
-        if out == inp or _is_inside(out, inp) or _is_inside(inp, out):
+        if allow_input_sibling:
+            # L'entrée peut résider dans out_dir (fichier frère des sorties), mais jamais être
+            # out_dir elle-même ni contenir out_dir (ex. dossier Parquet d'entrée écrasé en place).
+            overlap = (out == inp) or _is_inside(out, inp)
+        else:
+            overlap = (out == inp) or _is_inside(out, inp) or _is_inside(inp, out)
+        if overlap:
             raise ValueError(
                 f"Écriture Spark refusée : le dossier de sortie {out} chevauche l'entrée {inp} "
                 "(risque d'écraser les données sources lues en lecture seule). Choisir un dossier distinct."
@@ -238,23 +260,47 @@ def run_spark_text_pipeline(
     skip_tfidf: bool = False,
     spark=None,
     spark_overrides: dict[str, Any] | None = None,
+    allow_input_sibling: bool = False,
 ) -> dict[str, Any]:
     """Exécuter le pipeline textuel complet en PySpark et écrire tous les artefacts dans ``output_dir``.
 
     Ne renvoie que des métadonnées (compteurs, durées, schémas, mémoire) et ne collecte
     jamais le corpus vers pandas. Lève une exception en français en cas d'échec Spark
-    (aucun repli vers pandas).
+    (aucun repli vers pandas). ``skip_tfidf=True`` permet à l'étape ``preprocess`` du pipeline
+    principal de laisser le calcul du TF-IDF Spark à l'étape ``textmining``.
     """
     merged_spark_cfg: dict[str, Any] = dict(cfg.get("preprocessing.spark", {}) or {})
     merged_spark_cfg.update(spark_overrides or {})
     merged_spark_cfg["enabled"] = True
 
     source_path = Path(input_path) if input_path is not None else (cfg.path("parquet_dir") / "documents.parquet")
-    out_dir = ensure_safe_output_dir(output_dir, input_path=source_path, cfg=cfg, project_root=cfg.project_root)
+    out_dir = ensure_safe_output_dir(
+        output_dir,
+        input_path=source_path,
+        cfg=cfg,
+        project_root=cfg.project_root,
+        allow_input_sibling=allow_input_sibling,
+    )
     if not source_path.exists():
         raise FileNotFoundError(f"Fichier d'entrée Parquet introuvable : {source_path}")
     if limit is not None and int(limit) < 0:
         raise ValueError(f"--limit doit être un entier positif ou nul, reçu : {limit}")
+
+    # Garde-fou explicite anti-destruction de l'entrée : quelle que soit l'option
+    # allow_input_sibling, source_path ne doit jamais coïncider avec une cible d'écriture Spark.
+    target_names = [
+        "processed_documents.parquet", "unigrams.parquet", "bigrams_pmi.parquet",
+        "trigrams_pmi.parquet", "spark_run_report.json",
+    ]
+    if not skip_tfidf:
+        target_names.extend(["tfidf_keywords.parquet", "tfidf_spark_model"])
+    resolved_source = source_path.resolve()
+    for name in target_names:
+        if resolved_source == (out_dir / name).resolve():
+            raise ValueError(
+                f"Écriture Spark refusée : le fichier d'entrée {source_path} coïncide avec la sortie "
+                f"prévue {out_dir / name} (risque d'écraser la source). Choisir un autre dossier ou nom d'entrée."
+            )
 
     owns_session = False
     session = spark
@@ -267,9 +313,9 @@ def run_spark_text_pipeline(
                 session, owns_session = get_spark_session(
                     spark_cfg=merged_spark_cfg,
                     project_root=cfg.project_root,
-                    app_name="OGBN-Arxiv PySpark Text Mining (Step A)",
+                    app_name="OGBN-Arxiv PySpark Text Mining",
                 )
-            logger.info("Dossier de sortie Spark isolé : %s (entrée lue en lecture seule : %s)", out_dir, source_path)
+            logger.info("Dossier de sortie Spark validé : %s (entrée lue en lecture seule : %s)", out_dir, source_path)
 
             # 1. Lecture Parquet native Spark + parallélisation des UDF sur un nombre de partitions
             # adapté au parallélisme local (sous Windows chaque tâche Python charge NLTK/WordNet à froid).
