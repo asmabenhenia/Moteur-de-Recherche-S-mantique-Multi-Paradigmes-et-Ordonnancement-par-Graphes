@@ -1,0 +1,40 @@
+{
+  "mode": "full",
+  "num_nodes": 169343,
+  "num_edges": 1166243,
+  "tol": 1e-06,
+  "max_iter": 250,
+  "summary": [
+    {
+      "alpha": 0.5,
+      "iterations": 14,
+      "converged": true,
+      "final_l1_error": 9.060000007669374e-07,
+      "elapsed_sec": 0.0782,
+      "dangling_nodes": 17440,
+      "rank_sum": 1.0,
+      "mean_spmv_sec": 0.005587
+    },
+    {
+      "alpha": 0.85,
+      "iterations": 57,
+      "converged": true,
+      "final_l1_error": 9.347884317910589e-07,
+      "elapsed_sec": 0.2911,
+      "dangling_nodes": 17440,
+      "rank_sum": 1.0,
+      "mean_spmv_sec": 0.005106
+    },
+    {
+      "alpha": 0.95,
+      "iterations": 173,
+      "converged": true,
+      "final_l1_error": 9.598618262644396e-07,
+      "elapsed_sec": 0.8845,
+      "dangling_nodes": 17440,
+      "rank_sum": 1.0,
+      "mean_spmv_sec": 0.005113
+    }
+  ],
+  "analysis": "L'erreur L1 se contracte approximativement de façon géométrique à un rythme régi par alpha ; une valeur plus élevée d'alpha ralentit la convergence et accroît tant le nombre d'itérations que le temps CPU, tout en conservant davantage de poids à la structure des liens de citation par rapport à la téléportation."
+}

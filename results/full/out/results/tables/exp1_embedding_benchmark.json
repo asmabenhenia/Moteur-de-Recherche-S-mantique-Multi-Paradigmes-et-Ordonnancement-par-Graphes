@@ -1,0 +1,968 @@
+{
+  "queries": [
+    {
+      "id": "q01",
+      "category": "synonyms",
+      "query": "neural network language representation",
+      "note": "Synonymous phrasing for word embeddings and transformer language models."
+    },
+    {
+      "id": "q02",
+      "category": "synonyms",
+      "query": "graph structured convolution message passing",
+      "note": "Synonymous phrasing for graph neural networks."
+    },
+    {
+      "id": "q03",
+      "category": "synonyms",
+      "query": "unsupervised dimensionality reduction latent semantic topics",
+      "note": "Synonymous phrasing for latent semantic analysis / topic models."
+    },
+    {
+      "id": "q04",
+      "category": "rare_technical",
+      "query": "Bayesian variational inference rope stochastic gradient",
+      "note": "Rare technical phrasing from Bayesian deep learning literature (ROPE)."
+    },
+    {
+      "id": "q05",
+      "category": "rare_technical",
+      "query": "heteroscedastic Gaussian process kernel spectral mixture",
+      "note": "Rare technical vocabulary from Gaussian process literature."
+    },
+    {
+      "id": "q06",
+      "category": "rare_technical",
+      "query": "polyharmonic spline radial basis function manifold denoising",
+      "note": "Rare terminology from numerical analysis / manifold learning."
+    },
+    {
+      "id": "q07",
+      "category": "ambiguous",
+      "query": "attention",
+      "note": "Ambiguous single term: attention in transformers vs. cognitive science vs. resource allocation."
+    },
+    {
+      "id": "q08",
+      "category": "ambiguous",
+      "query": "transformer",
+      "note": "Ambiguous: neural transformer architecture vs. electrical transformer / power grid."
+    },
+    {
+      "id": "q09",
+      "category": "ambiguous",
+      "query": "representation learning",
+      "note": "Broad ambiguous phrase spanning NLP, vision, graphs and reinforcement learning."
+    },
+    {
+      "id": "q10",
+      "category": "ambiguous",
+      "query": "stability",
+      "note": "Ambiguous: numerical stability, training stability, graph stability, control theory."
+    }
+  ],
+  "comparison_table": [
+    {
+      "method": "lsa",
+      "model": "lsa",
+      "embedding_dim": 300,
+      "num_documents": 169343,
+      "training_sec": 122.71,
+      "encoding_sec": 4.516,
+      "index_type": "HNSW32",
+      "index_size_mb": 250.655,
+      "avg_query_ms": 85.711,
+      "min_query_ms": 81.481,
+      "max_query_ms": 89.889
+    },
+    {
+      "method": "fasttext",
+      "model": "fasttext",
+      "embedding_dim": 300,
+      "num_documents": 169343,
+      "training_sec": 780.378,
+      "encoding_sec": 101.698,
+      "index_type": "HNSW32",
+      "index_size_mb": 250.655,
+      "avg_query_ms": 1.619,
+      "min_query_ms": 1.465,
+      "max_query_ms": 1.96
+    },
+    {
+      "method": "transformer",
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "embedding_dim": 384,
+      "num_documents": 169343,
+      "training_sec": 0.0,
+      "encoding_sec": 428.538,
+      "index_type": "HNSW32",
+      "index_size_mb": 307.555,
+      "avg_query_ms": 9.392,
+      "min_query_ms": 7.52,
+      "max_query_ms": 15.128
+    }
+  ],
+  "top10_overlap": [
+    {
+      "pair": "lsa vs fasttext",
+      "mean_top10_jaccard": 0.1096
+    },
+    {
+      "pair": "lsa vs transformer",
+      "mean_top10_jaccard": 0.1247
+    },
+    {
+      "pair": "fasttext vs transformer",
+      "mean_top10_jaccard": 0.0884
+    }
+  ],
+  "top10_results": {
+    "lsa": {
+      "q01": {
+        "query": "neural network language representation",
+        "category": "synonyms",
+        "node_ids": [
+          24679,
+          49085,
+          54720,
+          147946,
+          110292,
+          28210,
+          18018,
+          125750,
+          73037,
+          6968
+        ],
+        "scores": [
+          0.67629,
+          0.66427,
+          0.63441,
+          0.62909,
+          0.62864,
+          0.62174,
+          0.59995,
+          0.59361,
+          0.58655,
+          0.57698
+        ]
+      },
+      "q02": {
+        "query": "graph structured convolution message passing",
+        "category": "synonyms",
+        "node_ids": [
+          115340,
+          117874,
+          49226,
+          158888,
+          101820,
+          113603,
+          128638,
+          80644,
+          103490,
+          106162
+        ],
+        "scores": [
+          0.73956,
+          0.67829,
+          0.64674,
+          0.644,
+          0.63736,
+          0.62514,
+          0.61782,
+          0.61159,
+          0.6048,
+          0.59832
+        ]
+      },
+      "q03": {
+        "query": "unsupervised dimensionality reduction latent semantic topics",
+        "category": "synonyms",
+        "node_ids": [
+          29649,
+          50523,
+          163522,
+          132207,
+          134796,
+          86417,
+          149819,
+          145856,
+          66756,
+          111591
+        ],
+        "scores": [
+          0.57905,
+          0.57288,
+          0.5697,
+          0.53582,
+          0.52236,
+          0.5212,
+          0.52105,
+          0.51812,
+          0.51329,
+          0.51249
+        ]
+      },
+      "q04": {
+        "query": "Bayesian variational inference rope stochastic gradient",
+        "category": "rare_technical",
+        "node_ids": [
+          25916,
+          63081,
+          26821,
+          125421,
+          56808,
+          533,
+          77367,
+          37473,
+          36315,
+          15769
+        ],
+        "scores": [
+          0.74012,
+          0.68842,
+          0.68328,
+          0.65558,
+          0.65189,
+          0.65052,
+          0.64986,
+          0.64404,
+          0.64276,
+          0.6396
+        ]
+      },
+      "q05": {
+        "query": "heteroscedastic Gaussian process kernel spectral mixture",
+        "category": "rare_technical",
+        "node_ids": [
+          7067,
+          90629,
+          167973,
+          138998,
+          10968,
+          105667,
+          57891,
+          122798,
+          61252,
+          40179
+        ],
+        "scores": [
+          0.75775,
+          0.73919,
+          0.69751,
+          0.68308,
+          0.65374,
+          0.65214,
+          0.64694,
+          0.63849,
+          0.63386,
+          0.63353
+        ]
+      },
+      "q06": {
+        "query": "polyharmonic spline radial basis function manifold denoising",
+        "category": "rare_technical",
+        "node_ids": [
+          132482,
+          118047,
+          100212,
+          150936,
+          164331,
+          93450,
+          86072,
+          56569,
+          47466,
+          99303
+        ],
+        "scores": [
+          0.76671,
+          0.66505,
+          0.64565,
+          0.63091,
+          0.63,
+          0.6299,
+          0.61984,
+          0.58819,
+          0.56913,
+          0.56643
+        ]
+      },
+      "q07": {
+        "query": "attention",
+        "category": "ambiguous",
+        "node_ids": [
+          121003,
+          90768,
+          26981,
+          134481,
+          85145,
+          139993,
+          167834,
+          130649,
+          108331,
+          45058
+        ],
+        "scores": [
+          0.71075,
+          0.68987,
+          0.66435,
+          0.64937,
+          0.64703,
+          0.64017,
+          0.63389,
+          0.60699,
+          0.60649,
+          0.6062
+        ]
+      },
+      "q08": {
+        "query": "transformer",
+        "category": "ambiguous",
+        "node_ids": [
+          14972,
+          92489,
+          41480,
+          110418,
+          18542,
+          38413,
+          47749,
+          145019,
+          155636,
+          85900
+        ],
+        "scores": [
+          0.61909,
+          0.61255,
+          0.6042,
+          0.60109,
+          0.59809,
+          0.59697,
+          0.58329,
+          0.57468,
+          0.57121,
+          0.5628
+        ]
+      },
+      "q09": {
+        "query": "representation learning",
+        "category": "ambiguous",
+        "node_ids": [
+          99790,
+          117484,
+          70273,
+          156080,
+          121073,
+          131489,
+          135619,
+          19771,
+          58062,
+          44006
+        ],
+        "scores": [
+          0.74079,
+          0.71956,
+          0.66094,
+          0.65655,
+          0.65014,
+          0.6463,
+          0.64329,
+          0.6293,
+          0.62904,
+          0.62697
+        ]
+      },
+      "q10": {
+        "query": "stability",
+        "category": "ambiguous",
+        "node_ids": [
+          13405,
+          40031,
+          73180,
+          161773,
+          125995,
+          95470,
+          53951,
+          76465,
+          51410,
+          94702
+        ],
+        "scores": [
+          0.52914,
+          0.51547,
+          0.51129,
+          0.5085,
+          0.49358,
+          0.48792,
+          0.48692,
+          0.4834,
+          0.47855,
+          0.47754
+        ]
+      }
+    },
+    "fasttext": {
+      "q01": {
+        "query": "neural network language representation",
+        "category": "synonyms",
+        "node_ids": [
+          153601,
+          28210,
+          145997,
+          168383,
+          21064,
+          125047,
+          74912,
+          16978,
+          85044,
+          99365
+        ],
+        "scores": [
+          0.84443,
+          0.84376,
+          0.84196,
+          0.83429,
+          0.83076,
+          0.82625,
+          0.82211,
+          0.82201,
+          0.82174,
+          0.81967
+        ]
+      },
+      "q02": {
+        "query": "graph structured convolution message passing",
+        "category": "synonyms",
+        "node_ids": [
+          57191,
+          128638,
+          115340,
+          116563,
+          150004,
+          30173,
+          51487,
+          124568,
+          113664,
+          117874
+        ],
+        "scores": [
+          0.78382,
+          0.76426,
+          0.76184,
+          0.76143,
+          0.76092,
+          0.75988,
+          0.75963,
+          0.74916,
+          0.74276,
+          0.74251
+        ]
+      },
+      "q03": {
+        "query": "unsupervised dimensionality reduction latent semantic topics",
+        "category": "synonyms",
+        "node_ids": [
+          37926,
+          104780,
+          69246,
+          31646,
+          30612,
+          10659,
+          87190,
+          67862,
+          167408,
+          131279
+        ],
+        "scores": [
+          0.87993,
+          0.87349,
+          0.87035,
+          0.86831,
+          0.86651,
+          0.8655,
+          0.8645,
+          0.8643,
+          0.86287,
+          0.86147
+        ]
+      },
+      "q04": {
+        "query": "Bayesian variational inference rope stochastic gradient",
+        "category": "rare_technical",
+        "node_ids": [
+          142088,
+          25916,
+          142207,
+          36632,
+          156885,
+          50937,
+          45419,
+          84163,
+          25703,
+          533
+        ],
+        "scores": [
+          0.84832,
+          0.83391,
+          0.8277,
+          0.82581,
+          0.82551,
+          0.82435,
+          0.81427,
+          0.81292,
+          0.81223,
+          0.80912
+        ]
+      },
+      "q05": {
+        "query": "heteroscedastic Gaussian process kernel spectral mixture",
+        "category": "rare_technical",
+        "node_ids": [
+          7067,
+          90629,
+          106606,
+          10968,
+          84794,
+          164696,
+          61252,
+          167973,
+          105667,
+          22503
+        ],
+        "scores": [
+          0.91367,
+          0.85863,
+          0.83856,
+          0.83818,
+          0.82788,
+          0.82773,
+          0.82275,
+          0.81962,
+          0.81782,
+          0.81444
+        ]
+      },
+      "q06": {
+        "query": "polyharmonic spline radial basis function manifold denoising",
+        "category": "rare_technical",
+        "node_ids": [
+          77045,
+          107708,
+          95,
+          46043,
+          126852,
+          83572,
+          160384,
+          951,
+          161546,
+          30545
+        ],
+        "scores": [
+          0.84357,
+          0.83729,
+          0.83703,
+          0.8345,
+          0.83145,
+          0.8295,
+          0.82838,
+          0.82791,
+          0.82681,
+          0.82307
+        ]
+      },
+      "q07": {
+        "query": "attention",
+        "category": "ambiguous",
+        "node_ids": [
+          60197,
+          52093,
+          79339,
+          90768,
+          65330,
+          125548,
+          168502,
+          118505,
+          49461,
+          121003
+        ],
+        "scores": [
+          0.78991,
+          0.78027,
+          0.77286,
+          0.76773,
+          0.75861,
+          0.75398,
+          0.75331,
+          0.75196,
+          0.75093,
+          0.74996
+        ]
+      },
+      "q08": {
+        "query": "transformer",
+        "category": "ambiguous",
+        "node_ids": [
+          80751,
+          56549,
+          14972,
+          20997,
+          130203,
+          78768,
+          109209,
+          122356,
+          109436,
+          14163
+        ],
+        "scores": [
+          0.78342,
+          0.75888,
+          0.73973,
+          0.73647,
+          0.73624,
+          0.72992,
+          0.72656,
+          0.725,
+          0.7222,
+          0.72039
+        ]
+      },
+      "q09": {
+        "query": "representation learning",
+        "category": "ambiguous",
+        "node_ids": [
+          63614,
+          107818,
+          95940,
+          90011,
+          37387,
+          114100,
+          58062,
+          85177,
+          148430,
+          36163
+        ],
+        "scores": [
+          0.83781,
+          0.82678,
+          0.82521,
+          0.82431,
+          0.81723,
+          0.81563,
+          0.81548,
+          0.81391,
+          0.81323,
+          0.81207
+        ]
+      },
+      "q10": {
+        "query": "stability",
+        "category": "ambiguous",
+        "node_ids": [
+          148719,
+          21955,
+          65032,
+          13405,
+          67830,
+          49321,
+          53951,
+          49759,
+          20698,
+          3625
+        ],
+        "scores": [
+          0.85046,
+          0.80488,
+          0.79892,
+          0.79287,
+          0.77029,
+          0.76379,
+          0.7634,
+          0.76094,
+          0.75483,
+          0.75439
+        ]
+      }
+    },
+    "transformer": {
+      "q01": {
+        "query": "neural network language representation",
+        "category": "synonyms",
+        "node_ids": [
+          18018,
+          28210,
+          24679,
+          104127,
+          69967,
+          5466,
+          98764,
+          57734,
+          125750,
+          119989
+        ],
+        "scores": [
+          0.70206,
+          0.678,
+          0.65441,
+          0.63659,
+          0.63552,
+          0.63166,
+          0.62595,
+          0.62333,
+          0.61421,
+          0.61255
+        ]
+      },
+      "q02": {
+        "query": "graph structured convolution message passing",
+        "category": "synonyms",
+        "node_ids": [
+          27660,
+          97343,
+          57762,
+          49836,
+          148894,
+          765,
+          17928,
+          139391,
+          30173,
+          148257
+        ],
+        "scores": [
+          0.61581,
+          0.61571,
+          0.61415,
+          0.60981,
+          0.60706,
+          0.60234,
+          0.59293,
+          0.5913,
+          0.58969,
+          0.58796
+        ]
+      },
+      "q03": {
+        "query": "unsupervised dimensionality reduction latent semantic topics",
+        "category": "synonyms",
+        "node_ids": [
+          142661,
+          145287,
+          132207,
+          37926,
+          5373,
+          142955,
+          153135,
+          104732,
+          2874,
+          73233
+        ],
+        "scores": [
+          0.68668,
+          0.6835,
+          0.67438,
+          0.65601,
+          0.64676,
+          0.64272,
+          0.63979,
+          0.63929,
+          0.63919,
+          0.63651
+        ]
+      },
+      "q04": {
+        "query": "Bayesian variational inference rope stochastic gradient",
+        "category": "rare_technical",
+        "node_ids": [
+          144340,
+          533,
+          53546,
+          25916,
+          32231,
+          37473,
+          56808,
+          142088,
+          70956,
+          165016
+        ],
+        "scores": [
+          0.72013,
+          0.70314,
+          0.68586,
+          0.67818,
+          0.6436,
+          0.63851,
+          0.63127,
+          0.62979,
+          0.6222,
+          0.62044
+        ]
+      },
+      "q05": {
+        "query": "heteroscedastic Gaussian process kernel spectral mixture",
+        "category": "rare_technical",
+        "node_ids": [
+          7067,
+          139626,
+          90629,
+          167973,
+          10968,
+          78447,
+          20416,
+          64216,
+          123692,
+          61252
+        ],
+        "scores": [
+          0.71823,
+          0.65452,
+          0.62402,
+          0.60599,
+          0.58874,
+          0.58031,
+          0.57917,
+          0.57188,
+          0.56327,
+          0.55784
+        ]
+      },
+      "q06": {
+        "query": "polyharmonic spline radial basis function manifold denoising",
+        "category": "rare_technical",
+        "node_ids": [
+          34752,
+          99136,
+          123367,
+          70844,
+          75899,
+          165482,
+          4240,
+          139908,
+          82936,
+          43014
+        ],
+        "scores": [
+          0.49844,
+          0.49083,
+          0.48449,
+          0.47806,
+          0.477,
+          0.47673,
+          0.4719,
+          0.47025,
+          0.46464,
+          0.46283
+        ]
+      },
+      "q07": {
+        "query": "attention",
+        "category": "ambiguous",
+        "node_ids": [
+          44039,
+          18469,
+          152901,
+          142352,
+          150245,
+          85145,
+          121003,
+          39379,
+          151661,
+          49461
+        ],
+        "scores": [
+          0.663,
+          0.6079,
+          0.60353,
+          0.60291,
+          0.59757,
+          0.58958,
+          0.58424,
+          0.58089,
+          0.58048,
+          0.57604
+        ]
+      },
+      "q08": {
+        "query": "transformer",
+        "category": "ambiguous",
+        "node_ids": [
+          64942,
+          22355,
+          38362,
+          35138,
+          88652,
+          122418,
+          12510,
+          99173,
+          51663,
+          9716
+        ],
+        "scores": [
+          0.5097,
+          0.50395,
+          0.48636,
+          0.48382,
+          0.46679,
+          0.45356,
+          0.44469,
+          0.44284,
+          0.44118,
+          0.43232
+        ]
+      },
+      "q09": {
+        "query": "representation learning",
+        "category": "ambiguous",
+        "node_ids": [
+          67369,
+          104792,
+          160705,
+          58062,
+          117484,
+          150152,
+          3028,
+          19771,
+          7126,
+          156080
+        ],
+        "scores": [
+          0.62948,
+          0.59264,
+          0.57699,
+          0.56435,
+          0.56155,
+          0.55822,
+          0.55391,
+          0.55199,
+          0.55152,
+          0.55077
+        ]
+      },
+      "q10": {
+        "query": "stability",
+        "category": "ambiguous",
+        "node_ids": [
+          115341,
+          20698,
+          81029,
+          140276,
+          60316,
+          121194,
+          70635,
+          92106,
+          157216,
+          113470
+        ],
+        "scores": [
+          0.50565,
+          0.46937,
+          0.45162,
+          0.44796,
+          0.44186,
+          0.43518,
+          0.43338,
+          0.43201,
+          0.42953,
+          0.42637
+        ]
+      }
+    }
+  },
+  "mode": "full"
+}

@@ -1,0 +1,12 @@
+{
+  "method": "transformer",
+  "embedding_dim": 384,
+  "num_documents": 169343,
+  "training_sec": 0.0,
+  "encoding_sec": 428.538,
+  "embedding_bytes": 260110848,
+  "index_bytes": 307554638,
+  "index_type": "HNSW32",
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "documents_source": "/kaggle/working/out/parquet/processed_documents.parquet"
+}

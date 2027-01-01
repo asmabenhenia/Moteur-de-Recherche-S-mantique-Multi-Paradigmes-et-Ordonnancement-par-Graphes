@@ -1,0 +1,12 @@
+{
+  "method": "lsa",
+  "embedding_dim": 300,
+  "num_documents": 169343,
+  "training_sec": 122.71,
+  "encoding_sec": 4.516,
+  "embedding_bytes": 203211600,
+  "index_bytes": 250655390,
+  "index_type": "HNSW32",
+  "model_name": "lsa",
+  "documents_source": "/kaggle/working/out/parquet/processed_documents.parquet"
+}

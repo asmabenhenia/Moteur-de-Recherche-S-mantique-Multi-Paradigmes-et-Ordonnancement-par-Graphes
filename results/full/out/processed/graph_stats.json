@@ -1,0 +1,15 @@
+{
+  "num_nodes": 169343,
+  "num_edges": 1166243,
+  "invalid_references_removed": 0,
+  "self_loops": 0,
+  "directed": true,
+  "edge_convention": "arête (src, dst) : src cite dst ; le rang circule de src vers dst",
+  "dangling_nodes": 17440,
+  "mean_in_degree": 6.886868663009395,
+  "mean_out_degree": 6.886868663009395,
+  "max_in_degree": 13155,
+  "max_out_degree": 436,
+  "csr_nnz": 1166243,
+  "csr_memory_mb": 14.67
+}

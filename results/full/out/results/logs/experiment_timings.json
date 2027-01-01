@@ -1,0 +1,18 @@
+{
+  "exp1": {
+    "name": "Comparaison des plongements",
+    "elapsed_sec": 21.638
+  },
+  "exp2": {
+    "name": "Impact de PageRank",
+    "elapsed_sec": 22.584
+  },
+  "exp3": {
+    "name": "TextRank vs TF-IDF",
+    "elapsed_sec": 5.859
+  },
+  "exp4": {
+    "name": "Convergence de PageRank",
+    "elapsed_sec": 2.287
+  }
+}

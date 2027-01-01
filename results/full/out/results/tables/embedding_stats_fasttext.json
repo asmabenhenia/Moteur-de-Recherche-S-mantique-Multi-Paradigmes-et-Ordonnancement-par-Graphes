@@ -1,0 +1,12 @@
+{
+  "method": "fasttext",
+  "embedding_dim": 300,
+  "num_documents": 169343,
+  "training_sec": 780.378,
+  "encoding_sec": 101.698,
+  "embedding_bytes": 203211600,
+  "index_bytes": 250655390,
+  "index_type": "HNSW32",
+  "model_name": "fasttext",
+  "documents_source": "/kaggle/working/out/parquet/processed_documents.parquet"
+}

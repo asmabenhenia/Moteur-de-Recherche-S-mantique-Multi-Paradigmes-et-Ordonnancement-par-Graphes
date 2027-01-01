@@ -1,0 +1,11 @@
+{
+  "library_method": "networkx.pagerank",
+  "l1_difference": 0.0006519132278295633,
+  "l2_difference": 4.16755108911231e-05,
+  "max_absolute_difference": 1.729001409321953e-05,
+  "spearman_correlation": 0.9999999822409594,
+  "top10_overlap": 10,
+  "scratch_time_sec": 0.2911946869999156,
+  "library_time_sec": 4.746083226000337,
+  "explanation": "De petites différences proviennent des procédures numériques distinctes (itérations de puissance creuses avec critère d'arrêt L1 contre solveur linéaire/itération de la bibliothèque avec sa propre tolérance) et de l'ordre d'accumulation en virgule flottante ; l'ordre des rangs reste quasi identique."
+}

@@ -1,0 +1,11 @@
+{
+  "alpha": 0.85,
+  "iterations": 57,
+  "converged": true,
+  "l1_error": 9.347884317910589e-07,
+  "elapsed_sec": 0.2911946869999156,
+  "dangling_nodes": 17440,
+  "sum": 1.0,
+  "min": 1.680857522576102e-06,
+  "max": 0.009446954028584281
+}

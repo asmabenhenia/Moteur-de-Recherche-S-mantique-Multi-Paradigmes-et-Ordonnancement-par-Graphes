@@ -1,0 +1,4 @@
+alpha,iterations,converged,final_l1_error,elapsed_sec,dangling_nodes,rank_sum,mean_spmv_sec
+0.5,14,True,9.060000007669374e-07,0.0782,17440,1.0,0.005587
+0.85,57,True,9.347884317910589e-07,0.2911,17440,1.0,0.005106
+0.95,173,True,9.598618262644396e-07,0.8845,17440,1.0,0.005113

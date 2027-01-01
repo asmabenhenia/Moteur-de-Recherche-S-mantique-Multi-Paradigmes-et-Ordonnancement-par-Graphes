@@ -1,0 +1,4 @@
+pair,mean_top10_jaccard
+lsa vs fasttext,0.1096
+lsa vs transformer,0.1247
+fasttext vs transformer,0.0884

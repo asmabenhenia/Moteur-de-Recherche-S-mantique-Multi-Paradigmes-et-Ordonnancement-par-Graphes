@@ -1,0 +1,65 @@
+{
+  "generated_at": "2027-01-01T11:19:38.732137+00:00",
+  "mode": "full",
+  "num_documents": 169343,
+  "num_graph_nodes": 169343,
+  "num_citation_edges": 1166243,
+  "num_matched_paper_ids": 169343,
+  "missing_titles": 0,
+  "missing_abstracts": 0,
+  "invalid_graph_references": 0,
+  "unmatched_text_paper_ids": 10376,
+  "unmatched_graph_nodes": 0,
+  "duplicate_text_paper_ids": 0,
+  "mapping_rows": 169343,
+  "selected_edge_count": 1166243,
+  "selected_node_count": 169343,
+  "year_range": [
+    1971,
+    2020
+  ],
+  "dataset_file_sizes": {
+    "arxiv.zip": 83058288,
+    "RELEASE_v1.txt": 11,
+    "README.md": 634,
+    "labelidx2arxivcategeory.csv.gz": 250,
+    "nodeidx2paperid.csv.gz": 1221183,
+    "data_processed": 108074711,
+    "edge.csv.gz": 5033515,
+    "node-feat.csv.gz": 76357181,
+    "node-label.csv.gz": 123505,
+    "node_year.csv.gz": 73612,
+    "num-edge-list.csv.gz": 52,
+    "num-node-list.csv.gz": 51,
+    "test.csv.gz": 113234,
+    "train.csv.gz": 211044,
+    "valid.csv.gz": 66916,
+    "titleabs.tsv.gz": 70213527,
+    "labels.npy": 338814,
+    "node_features.npy": 86703744,
+    "node_years.npy": 677500,
+    "documents.parquet": 111392825,
+    "edges.parquet": 4651819,
+    "node_mapping.parquet": 2455048,
+    "splits.parquet": 974686
+  },
+  "full_corpus": {
+    "num_documents": 169343,
+    "num_matched_paper_ids": 169343,
+    "num_citation_edges": 1166243,
+    "graph_nodes": 169343,
+    "missing_titles": 0,
+    "missing_abstracts": 0
+  },
+  "integrity_checks": {
+    "min_matched_documents_required": 100000,
+    "full_corpus_meets_minimum": true,
+    "node_ids_within_graph": true,
+    "edges_within_graph": true,
+    "unique_node_ids": true
+  },
+  "notes": [
+    "La correspondance paper_id -> node_id utilise le fichier officiel OGBN-Arxiv mapping/nodeidx2paperid.csv.gz fourni dans arxiv.zip ; l'ordre des lignes de titleabs.tsv.gz n'est PAS supposé correspondre aux indices de nœuds.",
+    "10376 paper_id présents dans titleabs.tsv.gz n'ont aucune entrée dans la correspondance officielle des nœuds (ex. articles hors de l'ensemble de nœuds OGBN-Arxiv) ; ils sont signalés et exclus."
+  ]
+}

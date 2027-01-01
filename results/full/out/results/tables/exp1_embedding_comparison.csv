@@ -1,0 +1,4 @@
+method,model,embedding_dim,num_documents,training_sec,encoding_sec,index_type,index_size_mb,avg_query_ms,min_query_ms,max_query_ms
+lsa,lsa,300,169343,122.71,4.516,HNSW32,250.655,85.711,81.481,89.889
+fasttext,fasttext,300,169343,780.378,101.698,HNSW32,250.655,1.619,1.465,1.96
+transformer,sentence-transformers/all-MiniLM-L6-v2,384,169343,0.0,428.538,HNSW32,307.555,9.392,7.52,15.128
