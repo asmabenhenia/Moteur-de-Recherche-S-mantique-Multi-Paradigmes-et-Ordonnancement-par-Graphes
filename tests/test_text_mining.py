@@ -57,6 +57,97 @@ def test_textrank_top_keywords():
     assert sum(s for _, s in ranker.rank(tokens)) == pytest.approx(1.0, abs=1e-5)
 
 
+def test_textrank_compound_terms_merge_adjacent_keywords():
+    tokens = (
+        "neural network graph " * 6
+        + "machine learning model " * 5
+        + "attention transformer " * 4
+    ).split()
+    ranker = TextRank(window_size=4, min_compound_count=2)
+    words, scores = ranker.keywords(tokens, top_k=5)
+
+    assert len(words) == 5
+    assert len(set(words)) == 5
+    assert scores == sorted(scores, reverse=True)
+    compounds = [w for w in words if " " in w]
+    assert len(compounds) >= 2
+    # Chaque composé est une suite contiguë réellement présente dans le texte.
+    text_joined = " ".join(tokens)
+    for comp in compounds:
+        assert comp in text_joined
+    # Deux composés retenus ne partagent aucun mot constituant.
+    comp_sets = [set(c.split()) for c in compounds]
+    for i in range(len(comp_sets)):
+        for j in range(i + 1, len(comp_sets)):
+            assert not (comp_sets[i] & comp_sets[j])
+
+
+def test_textrank_compound_requires_strict_adjacency():
+    # "alpha" et "gamma" co-occurrent dans la fenêtre W=4 mais "alpha gamma" n'est jamais adjacent.
+    tokens = ["alpha", "beta", "gamma"] * 10
+    ranker = TextRank(window_size=4, min_compound_count=2)
+    candidates = ranker.compound_candidates(tokens, ranker.rank(tokens), top_k=5)
+    phrases = {c[0] for c in candidates}
+    assert "alpha beta" in phrases and "beta gamma" in phrases
+    assert "alpha gamma" not in phrases
+    for phrase, _score, count in candidates:
+        gram = phrase.split(" ")
+        n = len(gram)
+        actual = sum(1 for i in range(len(tokens) - n + 1) if tokens[i : i + n] == gram)
+        assert count == actual and count >= 2
+
+
+def test_textrank_compound_min_count_and_opt_out():
+    tokens = ("deep learning " * 3 + "quantum optics photon laser " * 2).split()
+    strict_ranker = TextRank(min_compound_count=10)
+    words_strict, _ = strict_ranker.keywords(tokens, top_k=5)
+    assert all(" " not in w for w in words_strict)  # aucun bigramme n'atteint 10 occurrences
+
+    default_ranker = TextRank(min_compound_count=2)
+    uni_words, uni_scores = default_ranker.keywords(tokens, top_k=5, merge_compounds=False)
+    expected_unigrams = default_ranker.rank(tokens)[:5]
+    assert uni_words == [w for w, _ in expected_unigrams]
+    assert uni_scores == [round(s, 6) for _, s in expected_unigrams]
+
+
+def test_textrank_compound_short_and_empty_documents():
+    ranker = TextRank(min_compound_count=2)
+    assert ranker.keywords([], top_k=5) == ([], [])
+    w1, s1 = ranker.keywords(["graph"], top_k=5)
+    assert w1 == ["graph"] and len(s1) == 1
+    w2, s2 = ranker.keywords(["graph", "neural", "graph", "neural"], top_k=5)
+    assert 2 <= len(w2) <= 3  # 2 mots distincts -> 1 composé + complétion unigrammes
+    assert s2 == sorted(s2, reverse=True)
+
+
+def test_extract_textrank_keywords_writes_top5_compounds(tiny_cfg):
+    from src.text_mining.textrank import extract_textrank_keywords
+
+    df_in = pd.DataFrame(
+        {
+            "node_id": [10, 11, 12],
+            "tokens": [
+                ("graph neural network " * 5 + "node classification " * 4).split(),
+                ("deep learning machine learning " * 5).split(),
+                ["seul"],
+            ],
+            "processed_text": ["texte a", "texte b", "seul"],
+        }
+    )
+    df_in.to_parquet(tiny_cfg.path("parquet_dir") / "processed_documents.parquet", index=False)
+    out = extract_textrank_keywords(tiny_cfg)
+    assert list(out.columns) == [
+        "node_id", "textrank_keywords", "textrank_scores", "textrank_pmi_phrases",
+    ]
+    assert len(out) == 3
+    assert len(list(out["textrank_keywords"][0])) == 5
+    assert any(" " in w for w in out["textrank_keywords"][0])
+    assert list(out["textrank_scores"][0]) == sorted(out["textrank_scores"][0], reverse=True)
+    reloaded = read_parquet(tiny_cfg.path("parquet_dir") / "textrank_keywords.parquet")
+    assert len(reloaded) == 3
+    assert list(reloaded["textrank_keywords"][2]) == ["seul"]
+
+
 def test_parquet_roundtrip(tmp_path):
     df = pd.DataFrame({"node_id": [1, 2], "keywords": [["a", "b"], ["c"]]})
     path = tmp_path / "sample.parquet"

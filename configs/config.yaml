@@ -47,6 +47,10 @@ preprocessing:
   top_collocations: 300
   max_vocab_features: 100000
   ngram_range: [1, 2]
+  # TextRank (Step C) : fusion post-PageRank des mots-clés adjacents en termes composés (top 5/doc).
+  textrank_merge_compounds: true
+  textrank_max_phrase_len: 3       # longueur maximale des expressions fusionnées (bigrammes/trigrammes)
+  textrank_min_compound_count: 2   # occurrences adjacentes minimales dans le document pour fusionner
   spark:
     # false par défaut : préserve le chemin local historique des artefacts dev déjà produits.
     # Quand true (ou use_spark=True), PySpark exécute réellement en distribué le nettoyage,
@@ -112,6 +116,11 @@ graph:
   max_iter: 100
   personalization_top_k: 20
   personalization_alpha: 0.85
+  # PageRank distribué GraphFrames (étape optionnelle « graphframes », jamais dans --stage all).
+  # Aucun téléchargement automatique : le jar (graphframes-spark3_2.12:0.9.0-spark3.5) et les
+  # bindings Python officiels v0.9.0 doivent être fournis explicitement (hors dépôt recommandé).
+  graphframes_jar: null            # ou variable d'env SEARCH_GRAPHFRAMES_JAR (sinon <temp>/graphframes_runtime/jars/...)
+  graphframes_python_dir: null     # ou variable d'env SEARCH_GRAPHFRAMES_PYTHON_DIR (sinon <temp>/graphframes_runtime/python)
 
 ranking:
   lambda1: 0.45

@@ -20,6 +20,9 @@ Mode Spark (``preprocessing.spark.enabled: true``) :
   ajustés localement sur ces sorties Spark (TextRank exploite les tables PMI Spark) ;
 - ``embeddings``, ``graph``, ``search`` et ``run_experiments.py`` lisent ces sorties dans les
   dossiers définis par ``SEARCH_CONFIG`` ;
+- ``graphframes`` (étape optionnelle, hors ``all``) exécute PageRank distribué avec GraphFrames
+  (jar fourni explicitement via ``graph.graphframes_jar`` ou ``SEARCH_GRAPHFRAMES_JAR``), compare
+  au from-scratch conservé et écrit uniquement dans ``processed_dir`` (aucun repli si jar absent) ;
 - les chemins de sortie sont vérifiés avant toute création de dossier : aucun dossier protégé
   du dépôt (``data/parquet``, ``models``, ``results``...) ne peut être écrasé, les journaux vont
   dans ``logs_dir`` et toute erreur Java/Spark renvoie un code retour non nul (aucun repli pandas).
@@ -65,7 +68,7 @@ from src.utils.spark_session import SparkStartupError, get_spark_session, resolv
 logger = logging.getLogger("pipeline")
 
 ALL_STAGES = ("download", "integrate", "preprocess", "textmining", "embeddings", "graph")
-STAGES = ALL_STAGES + ("search", "all")
+STAGES = ALL_STAGES + ("graphframes", "search", "all")
 
 # Clés de dossiers (dans cfg.paths) recevant des fichiers produits par chaque étape.
 _STAGE_OUTPUT_PATH_KEYS: dict[str, tuple[str, ...]] = {
@@ -75,6 +78,7 @@ _STAGE_OUTPUT_PATH_KEYS: dict[str, tuple[str, ...]] = {
     "textmining": ("parquet_dir", "models_dir"),
     "embeddings": ("models_dir", "indexes_dir", "results_dir"),
     "graph": ("processed_dir",),
+    "graphframes": ("processed_dir",),
     "search": ("results_dir", "processed_dir"),
 }
 
@@ -409,6 +413,17 @@ def stage_graph(cfg: Config, with_library: bool = True) -> dict:
     return out
 
 
+def stage_graph_graphframes(cfg: Config, with_library: bool = True) -> dict:
+    """Étape optionnelle ``graphframes`` : PageRank distribué GraphFrames comparé au from-scratch.
+
+    Conserve ``pagerank_power_iteration`` et l'étape ``graph`` historiques sans y toucher ;
+    lit ``edges.parquet`` de la configuration active et n'écrit que dans son ``processed_dir``.
+    """
+    from src.graph.pagerank_graphframes import run_graphframes_comparison
+
+    return run_graphframes_comparison(cfg, with_networkx=with_library)
+
+
 def _spark_tfidf_query_terms(query_model: SparkTfidfQueryModel, query: str, top_k: int = 5) -> list[str]:
     """Top termes TF-IDF Spark d'une requête brute via le modèle sauvegardé (aucune JVM)."""
     vec = query_model.vectorize_query(query)
@@ -541,7 +556,7 @@ def main(argv: list[str] | None = None) -> int:
         # Vérifications bloquantes AVANT cfg.ensure_dirs() et avant toute ouverture de fichier journal.
         try:
             ensure_spark_stage_paths_safe(cfg, stages)
-            if set(stages) & {"preprocess", "textmining"}:
+            if set(stages) & {"preprocess", "textmining", "graphframes"}:
                 java_home, java_line = resolve_java_home(dict(cfg.get("preprocessing.spark", {}) or {}))
                 print(f"Java vérifié pour PySpark : {java_line} ({java_home})", flush=True)
         except (ValueError, SparkStartupError) as exc:
@@ -571,6 +586,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = stage_embeddings(cfg, args.methods)
             elif stage == "graph":
                 result = stage_graph(cfg, with_library=not args.no_library_pr)
+            elif stage == "graphframes":
+                result = stage_graph_graphframes(cfg, with_library=not args.no_library_pr)
             elif stage == "search":
                 result = stage_search(
                     cfg,

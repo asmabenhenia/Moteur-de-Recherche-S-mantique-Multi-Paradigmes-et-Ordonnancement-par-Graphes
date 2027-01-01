@@ -289,6 +289,12 @@ def start_spark_session(
     shuffle_partitions = str(int(spark_cfg.get("shuffle_partitions", 8)))
     max_result_size = str(spark_cfg.get("max_result_size", "512m"))
 
+    extra_jars = [str(Path(j).resolve()) for j in (spark_cfg.get("extra_jars") or [])]
+    if extra_jars:
+        missing_jars = [j for j in extra_jars if not Path(j).is_file()]
+        if missing_jars:
+            raise SparkStartupError(f"Jars supplémentaires demandés introuvables sur disque : {missing_jars}")
+
     from pyspark.sql import SparkSession
 
     try:
@@ -316,6 +322,14 @@ def start_spark_session(
         )
         if not spark_cfg.get("preload_torch_in_workers", False):
             builder = builder.config("spark.executorEnv.SEARCH_PYSPARK_TEXT_WORKER", "1")
+        if extra_jars:
+            jars_csv = ",".join(j.replace("\\", "/") for j in extra_jars)
+            classpath = os.pathsep.join(extra_jars)
+            builder = (
+                builder.config("spark.jars", jars_csv)
+                .config("spark.driver.extraClassPath", classpath)
+                .config("spark.executor.extraClassPath", classpath)
+            )
 
         spark = builder.getOrCreate()
     except Exception as exc:  # noqa: BLE001 - envelopper sans jamais retomber sur pandas
