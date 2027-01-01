@@ -17,10 +17,32 @@ import numpy as np
 import pandas as pd
 
 from src.config import Config, load_config
+from src.preprocessing.spark_functions import tokenize_lemmatize_text
+from src.preprocessing.text_cleaning import clean_text
 from src.utils.file_utils import read_parquet, write_json
 from src.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
+
+
+def _normalized_words(text: str, min_len: int, max_len: int) -> set[str]:
+    """Normaliser un texte comme le corpus (nettoyage, stopwords, lemmatisation)."""
+    return set(tokenize_lemmatize_text(clean_text(text), min_len, max_len))
+
+
+def title_coverage(keywords: list[str], title: str, min_len: int = 2, max_len: int = 40) -> float:
+    """Part des mots-clés dont tous les mots figurent dans le titre.
+
+    Les termes composés et les mots simples suivent la même règle, pour TF-IDF
+    comme pour TextRank. L'ordre et l'adjacence des mots ne sont pas vérifiés.
+    """
+    unique = set(keywords)
+    title_words = _normalized_words(title, min_len, max_len)
+    covered = 0
+    for keyword in unique:
+        words = _normalized_words(keyword, min_len, max_len)
+        covered += bool(words) and words <= title_words
+    return round(covered / max(len(unique), 1), 4)
 
 
 def run_textrank_evaluation(cfg: Config | None = None, n_docs: int | None = None) -> dict:
@@ -37,7 +59,6 @@ def run_textrank_evaluation(cfg: Config | None = None, n_docs: int | None = None
     for row in sample.itertuples(index=False):
         tk = list(row.tfidf_keywords)
         rk = list(row.textrank_keywords)
-        title_words = set(str(row.title).lower().split())
         s_tk, s_rk = set(tk), set(rk)
         records.append(
             {
@@ -49,8 +70,8 @@ def run_textrank_evaluation(cfg: Config | None = None, n_docs: int | None = None
                 "jaccard": round(len(s_tk & s_rk) / max(len(s_tk | s_rk), 1), 4),
                 "tfidf_multiword": sum(" " in k for k in tk),
                 "textrank_multiword": sum(" " in k for k in rk),
-                "tfidf_title_coverage": round(len(s_tk & title_words) / max(len(s_tk), 1), 4),
-                "textrank_title_coverage": round(len(s_rk & title_words) / max(len(s_rk), 1), 4),
+                "tfidf_title_coverage": title_coverage(tk, str(row.title)),
+                "textrank_title_coverage": title_coverage(rk, str(row.title)),
             }
         )
     table = pd.DataFrame(records)

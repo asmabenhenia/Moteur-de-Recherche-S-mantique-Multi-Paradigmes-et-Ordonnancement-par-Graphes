@@ -4,8 +4,8 @@
     "mean_jaccard": 0.2349,
     "mean_tfidf_multiword": 2.85,
     "mean_textrank_multiword": 2.4,
-    "mean_tfidf_title_coverage": 0.19,
-    "mean_textrank_title_coverage": 0.1,
+    "mean_tfidf_title_coverage": 0.5,
+    "mean_textrank_title_coverage": 0.38,
     "documents_with_pmi_phrases": 0
   },
   "documents": [
@@ -18,8 +18,8 @@
       "jaccard": 0.4286,
       "tfidf_multiword": 3,
       "textrank_multiword": 2,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.2
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 25763,
@@ -30,8 +30,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 2,
       "textrank_multiword": 2,
-      "tfidf_title_coverage": 0.4,
-      "textrank_title_coverage": 0.4
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.6
     },
     {
       "node_id": 136595,
@@ -42,8 +42,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 3,
       "textrank_multiword": 1,
-      "tfidf_title_coverage": 0.4,
-      "textrank_title_coverage": 0.2
+      "tfidf_title_coverage": 0.8,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 31281,
@@ -54,8 +54,8 @@
       "jaccard": 0.4286,
       "tfidf_multiword": 2,
       "textrank_multiword": 3,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 165612,
@@ -66,8 +66,8 @@
       "jaccard": 0.1111,
       "tfidf_multiword": 3,
       "textrank_multiword": 3,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.8,
+      "textrank_title_coverage": 0.6
     },
     {
       "node_id": 165877,
@@ -78,8 +78,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 1,
       "textrank_multiword": 1,
-      "tfidf_title_coverage": 0.4,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 112751,
@@ -90,8 +90,8 @@
       "jaccard": 0.0,
       "tfidf_multiword": 2,
       "textrank_multiword": 4,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 61136,
@@ -102,8 +102,8 @@
       "jaccard": 0.1111,
       "tfidf_multiword": 2,
       "textrank_multiword": 4,
-      "tfidf_title_coverage": 0.4,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 34339,
@@ -114,8 +114,8 @@
       "jaccard": 0.4286,
       "tfidf_multiword": 3,
       "textrank_multiword": 4,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 66263,
@@ -138,8 +138,8 @@
       "jaccard": 0.1111,
       "tfidf_multiword": 3,
       "textrank_multiword": 2,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.8,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 115769,
@@ -150,8 +150,8 @@
       "jaccard": 0.4286,
       "tfidf_multiword": 1,
       "textrank_multiword": 0,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.2
+      "tfidf_title_coverage": 0.4,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 22424,
@@ -174,8 +174,8 @@
       "jaccard": 0.1111,
       "tfidf_multiword": 1,
       "textrank_multiword": 3,
-      "tfidf_title_coverage": 0.4,
-      "textrank_title_coverage": 0.2
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 101756,
@@ -186,8 +186,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 4,
       "textrank_multiword": 2,
-      "tfidf_title_coverage": 0.0,
-      "textrank_title_coverage": 0.2
+      "tfidf_title_coverage": 0.2,
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 134889,
@@ -198,8 +198,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 4,
       "textrank_multiword": 3,
-      "tfidf_title_coverage": 0.2,
-      "textrank_title_coverage": 0.4
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.6
     },
     {
       "node_id": 125710,
@@ -211,7 +211,7 @@
       "tfidf_multiword": 5,
       "textrank_multiword": 0,
       "tfidf_title_coverage": 0.0,
-      "textrank_title_coverage": 0.0
+      "textrank_title_coverage": 0.4
     },
     {
       "node_id": 106901,
@@ -223,7 +223,7 @@
       "tfidf_multiword": 5,
       "textrank_multiword": 1,
       "tfidf_title_coverage": 0.0,
-      "textrank_title_coverage": 0.0
+      "textrank_title_coverage": 0.2
     },
     {
       "node_id": 52274,
@@ -234,8 +234,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 4,
       "textrank_multiword": 3,
-      "tfidf_title_coverage": 0.0,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.8,
+      "textrank_title_coverage": 0.2
     },
     {
       "node_id": 87932,
@@ -246,8 +246,8 @@
       "jaccard": 0.25,
       "tfidf_multiword": 4,
       "textrank_multiword": 4,
-      "tfidf_title_coverage": 0.0,
-      "textrank_title_coverage": 0.0
+      "tfidf_title_coverage": 0.6,
+      "textrank_title_coverage": 0.4
     }
   ]
 }
