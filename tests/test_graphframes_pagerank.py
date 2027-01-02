@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 import threading
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -282,10 +283,43 @@ def gf_spark(tmp_path_factory):
         "extra_jars": [str(jar)],
     }
     spark = start_spark_session(spark_cfg, project_root=PROJECT_ROOT, app_name="pytest-graphframes")
+    # PySpark sous Windows ne tue la JVM qu'a l'atexit du processus Python : spark.stop() seul
+    # laisse un java.exe inactif immobiliser ~900 Mo de RAM pendant les tests suivants.
+    # On capture donc la gateway avant spark.stop() pour terminer aussi le processus JVM en fin de test.
+    gateway = getattr(spark.sparkContext, "_gateway", None)
     try:
         yield spark
     finally:
         spark.stop()
+        from pyspark import SparkContext
+        from pyspark.sql import SparkSession
+
+        if gateway is not None:
+            try:
+                gateway.shutdown()
+            except Exception as exc:  # noqa: BLE001 - avertir explicitement sans jamais masquer
+                warnings.warn(f"Fermeture Py4J apres spark.stop() : {type(exc).__name__}: {exc}")
+            proc = getattr(gateway, "proc", None)
+            if proc is not None and proc.poll() is None:
+                if os.name == "nt":
+                    res = subprocess.run(
+                        ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    if res.returncode != 0 and proc.poll() is None:
+                        warnings.warn(f"taskkill /F /T JVM gateway incomplet : {res.stderr or res.stdout}")
+                else:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+        with SparkContext._lock:
+            SparkContext._active_spark_context = None
+            SparkContext._gateway = None
+            SparkContext._jvm = None
+        SparkSession._instantiatedSession = None
+        SparkSession._activeSession = None
         gc.collect()
 
 
@@ -475,7 +509,12 @@ def test_cli_stage_graphframes_isolated_search_config(tmp_path):
                 "max_result_size": "512m",
             },
         },
-        "graph": {"alpha": 0.85, "tol": 1e-9, "max_iter": 200},
+        # max_iter bas (40, comme le test unitaire Spark) : sur ce graphe de 48 sommets, le scratch
+        # tol=1e-9 converge en 18 pas et GraphX atteint le meme point fixe a maxIter=40 (L1 theorique
+        # vs scratch ~1.4e-10 << 1e-6). maxIter=200 avait depasse le timeout de 300 s sur ce PC 8 Go
+        # (lignee GraphX non checkpointee, prevRankGraph depersiste a chaque pas, JVM inactives en RAM).
+        # Toutes les assertions ci-dessous et les timeouts (300 s subprocess / 330 s watchdog) sont inchanges.
+        "graph": {"alpha": 0.85, "tol": 1e-9, "max_iter": 40},
     }
     cfg_path.write_text(yaml.safe_dump(cfg_yaml), encoding="utf-8")
 
