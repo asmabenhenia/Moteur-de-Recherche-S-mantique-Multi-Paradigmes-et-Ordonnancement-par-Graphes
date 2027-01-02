@@ -39,7 +39,7 @@ st.info(
     "lus en lecture seule dans `results/full/`.\n"
     "- **Calculs interactifs en direct** (recherche page 1, détails page 2, Top-20 local et PageRank "
     "personnalisé page 4) : exécutés localement sur les artefacts **`dev`** présents dans `data/`, `models/` "
-    "et `indexes/` (**20 000 documents, 15 974 arêtes locales, index FAISS `Flat`**), car le run `full` "
+    "et `indexes/` (**20 000 documents, index FAISS `Flat`** ; le graphe de citations local suit `dev.subsample_edges`), car le run `full` "
     "versionné ne contient ni modèles d'embedding, ni index FAISS, ni vecteur PageRank `.npy`."
 )
 

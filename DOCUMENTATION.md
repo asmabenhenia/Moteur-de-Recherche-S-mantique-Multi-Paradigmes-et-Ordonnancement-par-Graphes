@@ -111,7 +111,7 @@ flowchart TD
 
 | Mode | Corpus | Index FAISS | Usage |
 |---|---|---|---|
-| `dev` | Sous-ensemble déterministe de **20 000** documents + arêtes induites (15 974) | `Flat` (exact) | Débogage, tests, expériences rapides |
+| `dev` | Sous-ensemble déterministe de **20 000** documents + graphe de citations complet (`dev.subsample_edges: false`) | `Flat` (exact) | Débogage, tests, expériences rapides |
 | `full` | Intégralité du corpus apparié (**169 343** documents, 1 166 243 arêtes) | `HNSW32` ou `IVFPQ` | Exécution à grande échelle |
 
 À ce stade, **tous les artefacts générés et toutes les expériences exécutées concernent le mode `dev`** ; le mode `full` est configuré et le corpus complet a été validé lors de l'intégration (`dataset_report.json`), mais le pipeline aval complet en mode `full` n'a pas été exécuté (coût CPU de l'encodage Transformer sur 169 343 articles).

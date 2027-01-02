@@ -1,7 +1,8 @@
 """EXPÉRIENCE 2 — Impact de PageRank global et personnalisé sur les résultats Top-10.
 
 Compare :
-    A. Recherche sémantique seule (lambda3 = 0)
+    A. Recherche sémantique seule (lambda2 = lambda3 = 0)
+    B0. Hybride sémantique + BM25 sans PageRank (référence pour isoler son effet)
     B. Classement hybride avec PageRank global (lambda3 > 0)
     C. Classement hybride avec PageRank personnalisé (autorité conditionnée par la requête)
 
@@ -36,6 +37,7 @@ def run_pagerank_impact(cfg: Config | None = None, method: str = "transformer", 
     l1, l2, l3 = (cfg.get("ranking.lambda1", 0.45), cfg.get("ranking.lambda2", 0.35), cfg.get("ranking.lambda3", 0.20))
     modes = {
         "A_semantic_only": {"lambdas": (1.0, 0.0, 0.0), "rank_mode": "global"},
+        "B0_hybrid_no_pagerank": {"lambdas": (l1, l2, 0.0), "rank_mode": "global"},
         "B_hybrid_global": {"lambdas": (l1, l2, l3), "rank_mode": "global"},
         "C_hybrid_personalized": {"lambdas": (l1, l2, l3), "rank_mode": "personalized"},
     }
@@ -71,16 +73,19 @@ def run_pagerank_impact(cfg: Config | None = None, method: str = "transformer", 
         )
         .reset_index()
     )
-    # Déplacement des rangs A -> B et A -> C (rang initial moyen des articles de B/C dans A)
-    movement = {}
-    for mode_b in ("B_hybrid_global", "C_hybrid_personalized"):
+    # Déplacement des rangs : rang moyen, dans la liste de référence, des articles de B/C
+    def mean_rank(reference: str, mode: str) -> float:
         deltas = []
         for q in queries:
-            a_ids = [r["node_id"] for r in per_query[q["id"]]["A_semantic_only"]]
-            b_ids = [r["node_id"] for r in per_query[q["id"]][mode_b]]
-            rank_in_a = {nid: rank + 1 for rank, nid in enumerate(a_ids)}
-            deltas.append(sum(rank_in_a.get(nid, top_k + 5) for nid in b_ids) / len(b_ids))
-        movement[mode_b] = round(sum(deltas) / len(deltas), 3)
+            ref_ids = [r["node_id"] for r in per_query[q["id"]][reference]]
+            ids = [r["node_id"] for r in per_query[q["id"]][mode]]
+            ranks = {nid: rank + 1 for rank, nid in enumerate(ref_ids)}
+            deltas.append(sum(ranks.get(nid, top_k + 5) for nid in ids) / max(len(ids), 1))
+        return round(sum(deltas) / len(deltas), 3)
+
+    pr_modes = ("B_hybrid_global", "C_hybrid_personalized")
+    movement = {m: mean_rank("A_semantic_only", m) for m in pr_modes}
+    movement_b0 = {m: mean_rank("B0_hybrid_no_pagerank", m) for m in pr_modes}
 
     tables_dir, figures_dir = cfg.path("tables_dir"), cfg.path("figures_dir")
     combined.to_csv(tables_dir / "exp2_pagerank_impact_top10.csv", index=False)
@@ -88,7 +93,7 @@ def run_pagerank_impact(cfg: Config | None = None, method: str = "transformer", 
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     for ax, col, label in zip(axes, ("mean_pagerank", "mean_in_degree"), ("PageRank moyen du Top-10", "Degré entrant moyen du Top-10")):
-        ax.bar(summary["mode"], summary[col], color=["#4a5568", "#2b6cb0", "#dd6b20"])
+        ax.bar(summary["mode"], summary[col], color=["#4a5568", "#a0aec0", "#2b6cb0", "#dd6b20"])
         ax.set_ylabel(label)
         ax.tick_params(axis="x", rotation=18)
         ax.grid(axis="y", alpha=0.3)
@@ -102,10 +107,11 @@ def run_pagerank_impact(cfg: Config | None = None, method: str = "transformer", 
         "mode": cfg.mode,
         "summary": summary.to_dict("records"),
         "mean_rank_in_A_of_BC_results": movement,
+        "mean_rank_in_B0_of_BC_results": movement_b0,
         "interpretation": (
             "Toutes les valeurs sont des statistiques de graphe mesurées sur les articles du "
-            "Top-10 renvoyés, et non des jugements de pertinence humains. Par rapport à A "
-            "(lambda3=0), B (PageRank global) augmente le degré entrant moyen et le PageRank "
+            "Top-10 renvoyés, et non des jugements de pertinence humains. L'effet de PageRank "
+            "se lit en comparant B et C à B0 (mêmes lambda1 et lambda2, lambda3=0). B (PageRank global) augmente le degré entrant moyen et le PageRank "
             "global moyen en favorisant les articles les plus cités ; C (PageRank personnalisé) "
             "utilise un vecteur de téléportation conditionné par la requête, si bien que son "
             "échelle absolue de PageRank n'est pas numériquement comparable à celle de A/B et "

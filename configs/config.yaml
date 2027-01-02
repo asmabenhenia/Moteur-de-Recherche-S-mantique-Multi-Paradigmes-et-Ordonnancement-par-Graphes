@@ -34,7 +34,7 @@ dataset:
 
 dev:
   sample_size: 20000
-  subsample_edges: true
+  subsample_edges: false   # garder le graphe complet (PageRank et nombre de citations réalistes)
 
 preprocessing:
   min_token_len: 2

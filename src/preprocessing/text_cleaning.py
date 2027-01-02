@@ -24,6 +24,12 @@ if TYPE_CHECKING:  # Importé uniquement pour le typage (évite de charger panda
 logger = get_logger(__name__)
 
 _LATEX_CMD = re.compile(r"\\([a-zA-Z]+)")
+# Commandes de mise en forme ou de référence, sans contenu : supprimées. Les autres noms
+# (lettres grecques, opérateurs comme \alpha ou \log) restent des mots.
+_LATEX_FORMAT = re.compile(
+    r"\\(?:textit|textbf|texttt|textsc|textrm|textsf|text|emph|em|bf|it|rm|sc|cal|"
+    r"mathcal|mathbb|mathbf|mathrm|mathsf|mathit|boldsymbol|left|right|frac|cite|ref|label)(?![a-zA-Z])"
+)
 _LATEX_BRACES = re.compile(r"[{}]")
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _EMAIL = re.compile(r"\S+@\S+\.\S+")
@@ -41,6 +47,7 @@ def clean_text(text: object) -> str:
     s = s.lower()
     s = _URL.sub(" ", s)
     s = _EMAIL.sub(" ", s)
+    s = _LATEX_FORMAT.sub(" ", s)
     s = _LATEX_CMD.sub(r" \1 ", s)
     s = _LATEX_BRACES.sub(" ", s)
     s = _NON_ALPHA.sub(" ", s)

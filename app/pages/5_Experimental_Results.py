@@ -66,7 +66,7 @@ st.markdown('<div class="section-head">Expérience 2 — Impact de PageRank</div
 exp2_summary = read_results_csv(_full_table("exp2_summary.csv"))
 require_artifact(exp2_summary is not None, "Résumé de l'impact de PageRank (`full`)", "python scripts/run_experiments.py --mode full --experiments 2")
 if exp2_summary is not None:
-    st.markdown("**Statistiques d'autorité des résultats Top-10 (`A_semantic_only`, `B_hybrid_global`, `C_hybrid_personalized`)**")
+    st.markdown("**Statistiques d'autorité des résultats Top-10 (`A_semantic_only`, `B0_hybrid_no_pagerank`, `B_hybrid_global`, `C_hybrid_personalized`)**")
     st.dataframe(exp2_summary, use_container_width=True, hide_index=True)
 exp2_json = read_results_json(_full_table("exp2_pagerank_impact.json"))
 if exp2_json is not None:

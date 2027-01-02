@@ -20,7 +20,8 @@ def test_normalize_scores_ranges():
 def test_safe_log_prevents_log_zero():
     out = safe_log_pagerank([0.0, 1e-12, 0.01], log_eps=1e-300)
     assert np.isfinite(out).all()
-    assert out[0] == pytest.approx(np.log(1e-300))
+    assert out[0] == pytest.approx(np.log(1e-13))
+    assert safe_log_pagerank([0.0, 0.0])[0] == pytest.approx(np.log(1e-300))
     with pytest.raises(ValueError):
         safe_log_pagerank([-0.1])
 
@@ -52,3 +53,10 @@ def test_negative_lambdas_rejected():
     df = pd.DataFrame({"semantic_similarity": [0.1], "bm25_score": [1.0], "pagerank_score": [1e-5]})
     with pytest.raises(ValueError):
         compute_hybrid_ranking(df, weights=HybridWeights(-0.1, 0.5, 0.5))
+
+
+def test_unreached_documents_do_not_flatten_pagerank():
+    """Un PageRank nul (PPR) ne doit pas écraser les écarts entre les autres articles."""
+    cal = calibrate_components(np.zeros(3), np.zeros(3), np.array([0.046, 5e-9, 0.0]))
+    assert cal["log_pr_norm"][0] == 1.0 and cal["log_pr_norm"][2] == 0.0
+    assert cal["log_pr_norm"][1] < 0.5

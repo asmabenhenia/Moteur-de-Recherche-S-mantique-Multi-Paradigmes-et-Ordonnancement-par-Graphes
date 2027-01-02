@@ -429,7 +429,8 @@ NOTEBOOKS = {
             Plutôt que de recalculer localement un PageRank personnalisé sur un sous-graphe `dev` (ce qui
             mélangerait les échelles), nous rapportons ici l'effet mesuré du PageRank global et personnalisé
             sur le classement complet `full` (méthode d'embedding `transformer`, 10 requêtes de référence) :
-            - `A_semantic_only` (`λ₃ = 0`) : sémantique + BM25 sans autorité de graphe ;
+            - `A_semantic_only` : similarité sémantique seule ;
+            - `B0_hybrid_no_pagerank` : sémantique + BM25 (`λ₃ = 0`) ;
             - `B_hybrid_global` : ajout du PageRank global ;
             - `C_hybrid_personalized` : ajout du PageRank personnalisé orienté par les germes sémantiques
               de la requête (son échelle absolue de PageRank n'est pas comparable directement à A/B).
@@ -584,7 +585,8 @@ NOTEBOOKS = {
             ## 3. Expérience 2 — Impact de PageRank dans le classement hybride
 
             Trois modes de classement sont comparés avec le même embedding `transformer` sur les 10 requêtes :
-            - `A_semantic_only` : similarité sémantique + BM25 (`λ₃ = 0`) ;
+            - `A_semantic_only` : similarité sémantique seule ;
+            - `B0_hybrid_no_pagerank` : sémantique + BM25 (`λ₃ = 0`) ;
             - `B_hybrid_global` : ajout du PageRank global (autorité globale) ;
             - `C_hybrid_personalized` : ajout du PageRank personnalisé conditionné par la requête.
 
@@ -613,7 +615,7 @@ NOTEBOOKS = {
             comp_rows = []
             for r in range(10):
                 row = {"Rang": r + 1}
-                for mode_key, short in [("A_semantic_only", "A (sémantique)"), ("B_hybrid_global", "B (PR global)"), ("C_hybrid_personalized", "C (PPR requête)")]:
+                for mode_key, short in [("A_semantic_only", "A (sémantique)"), ("B0_hybrid_no_pagerank", "B0 (sans PR)"), ("B_hybrid_global", "B (PR global)"), ("C_hybrid_personalized", "C (PPR requête)")]:
                     doc = q0_block[mode_key][r]
                     row[short] = f"{doc['node_id']} · deg {doc['in_degree']} · {str(doc['title'])[:42]}"
                 comp_rows.append(row)

@@ -192,7 +192,7 @@ if engine_cfg_path.is_file():
     top_idx = np.argsort(ranks)[-20:][::-1]
     top = local_docs[local_docs["node_id"].isin(top_idx)].copy()
     top["pagerank_score"] = top["node_id"].map(lambda n: float(ranks[int(n)]))
-    st.markdown("#### Top-20 PageRank sur le corpus local `dev` (20 000 documents, 15 974 arêtes internes)")
+    st.markdown("#### Top-20 PageRank sur le corpus local `dev` (20 000 documents)")
     st.caption(
         "Ces classements diffèrent du Top-20 `full` : seules les citations entre les 20 000 documents "
         "locaux `dev` sont comptées dans ce graphe local."

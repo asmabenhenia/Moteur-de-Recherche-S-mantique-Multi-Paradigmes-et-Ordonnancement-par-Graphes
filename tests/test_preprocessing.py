@@ -57,3 +57,13 @@ def test_compute_collocations_tables(tiny_tokens, tiny_cfg):
     assert isinstance(tables["unigrams"], pd.DataFrame)
     assert "graph" in set(tables["unigrams"]["token"])
     assert "pmi" in tables["bigrams_pmi"].columns
+
+
+def test_latex_commands_removed_and_hyphenated_terms_kept():
+    from src.preprocessing.text_cleaning import clean_text
+    from src.preprocessing.tokenization import tokenize
+
+    text = clean_text(r"a state-of-the-art \textit{BiLSTM} with \cal{O} bounds")
+    tokens = tokenize(text, remove_stops=False)
+    assert "state-of-the-art" in tokens and "bilstm" in tokens
+    assert "textit" not in tokens and "cal" not in tokens

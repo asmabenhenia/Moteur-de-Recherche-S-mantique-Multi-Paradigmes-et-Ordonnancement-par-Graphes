@@ -12,7 +12,7 @@ from src.utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 
-_TOKEN_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)?")
+_TOKEN_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 
 
 @lru_cache(maxsize=16)

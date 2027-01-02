@@ -40,11 +40,19 @@ def normalize_scores(values: np.ndarray | list[float], method: str = "minmax", e
 
 
 def safe_log_pagerank(pagerank_scores: np.ndarray | list[float], log_eps: float = 1e-300) -> np.ndarray:
-    """Calcule ``log(max(PageRank, log_eps))`` sans jamais prendre ``log(0)``."""
+    """Calcule le logarithme de PageRank sans jamais prendre ``log(0)``.
+
+    Le plancher vaut un dixième du plus petit score strictement positif (au moins
+    ``log_eps``). Un plancher fixe à 1e-300 (log ≈ -690) écraserait tous les autres
+    scores près de 1 après min-max, notamment avec le PageRank personnalisé, où les
+    articles non atteints valent exactement 0.
+    """
     arr = np.asarray(pagerank_scores, dtype=np.float64).ravel()
     if np.any(arr < 0):
         raise ValueError("Les scores PageRank doivent être non négatifs")
-    return np.log(np.maximum(arr, float(log_eps)))
+    positive = arr[arr > 0]
+    floor = max(float(positive.min()) / 10.0, float(log_eps)) if positive.size else float(log_eps)
+    return np.log(np.maximum(arr, floor))
 
 
 def calibrate_components(
