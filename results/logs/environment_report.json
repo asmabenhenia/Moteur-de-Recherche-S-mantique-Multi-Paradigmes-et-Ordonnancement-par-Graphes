@@ -26,7 +26,13 @@
     "pytest": "9.2.0",
     "tqdm": "4.67.3"
   },
-  "nltk_data": {},
+  "nltk_data": {
+    "stopwords": true,
+    "wordnet": true,
+    "omw-1.4": true,
+    "punkt": true,
+    "punkt_tab": true
+  },
   "imports": {
     "torch": "2.14.1",
     "ogb.nodeproppred": "1.3.6",
