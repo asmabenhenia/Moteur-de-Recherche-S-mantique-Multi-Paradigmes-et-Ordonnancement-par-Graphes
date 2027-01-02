@@ -1,4 +1,4 @@
-"""Recherche sémantique — recherche hybride interactive."""
+"""Recherche sémantique — recherche hybride interactive sur les artefacts locaux."""
 
 from __future__ import annotations
 
@@ -11,14 +11,19 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st
 
-from app.components.common import format_keywords, get_cached_engine, header, require_artifact
+from app.components.common import (
+    format_keywords,
+    get_cached_engine,
+    header,
+    require_artifact,
+    show_local_dev_banner,
+)
 from app.components.styles import apply_styles
-from src.config import load_config
 
 st.set_page_config(page_title="Recherche sémantique", page_icon="🔎", layout="wide")
 apply_styles()
-cfg = load_config()
 header("Recherche sémantique", "Combiner sémantique dense, appariement lexical BM25 et autorité du graphe")
+show_local_dev_banner()
 
 with st.sidebar:
     st.markdown("### Paramètres de recherche")
@@ -35,7 +40,15 @@ if not run:
     st.info("Ajustez les paramètres puis cliquez sur **Lancer la recherche hybride**. Aucun calcul n'est effectué au démarrage.")
     st.stop()
 
-engine = get_cached_engine(cfg.mode)
+if not query.strip():
+    st.warning("Veuillez saisir une requête non vide (mots-clés scientifiques ou phrase).")
+    st.stop()
+
+if lambda1 + lambda2 + lambda3 <= 0:
+    st.warning("Au moins un des poids λ₁, λ₂ ou λ₃ doit être strictement positif.")
+    st.stop()
+
+engine = get_cached_engine()
 try:
     results = engine.hybrid_search(
         query=query,
@@ -45,15 +58,27 @@ try:
         top_k=top_k,
     )
 except (FileNotFoundError, RuntimeError) as exc:
-    require_artifact(False, f"Artefacts de recherche ({method})", "python run.py --mode dev --stage pipeline")
+    require_artifact(False, f"Artefacts de recherche locaux ({method})", "python run.py --mode dev --stage pipeline")
     st.error(str(exc))
     st.stop()
+except ValueError as exc:
+    st.error(f"Paramètres de recherche invalides : {exc}")
+    st.stop()
 
+cfg = engine.cfg
 st.caption(
-    f"λ = ({lambda1:.2f}, {lambda2:.2f}, {lambda3:.2f}) · "
+    f"Données `{engine.cfg.mode}` locales · λ = ({lambda1:.2f}, {lambda2:.2f}, {lambda3:.2f}) · "
     f"normalisation = {cfg.get('ranking.normalization')} · "
-    f"{len(results)} résultats · méthode = {method} · rang = {rank_mode}"
+    f"{len(results)} résultats · méthode = {method} · PageRank = {rank_mode}"
 )
+
+if results.empty:
+    st.info(
+        "Aucun résultat pertinent : la requête ne contient aucun terme reconnu par l'index lexical BM25 "
+        "et ne produit aucun vecteur sémantique exploitable. Essayez des termes scientifiques plus précis."
+    )
+    st.stop()
+
 st.download_button("Télécharger les résultats (CSV)", results.to_csv(index=False).encode("utf-8"), "semantic_search_results.csv", "text/csv")
 
 for rank, row in results.iterrows():

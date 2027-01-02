@@ -120,18 +120,29 @@ class SearchEngine:
         return self.load_index(method).search(q_vec, top_k=top_k)
 
     def exact_cosine_for_nodes(self, method: str, node_ids: Sequence[int], query_vec: np.ndarray) -> np.ndarray:
-        """Calcule la similarité cosinus exacte d'un ensemble de candidats à partir des plongements mis en cache."""
+        """Calcule la similarité cosinus exacte d'un ensemble de candidats à partir des plongements mis en cache.
+
+        Le tableau retourné a toujours exactement la longueur de ``node_ids`` et est aligné
+        sur son ordre ; un ``node_id`` absent de l'index FAISS reçoit une similarité de ``0.0``
+        (et non la valeur d'un autre candidat par décalage d'indice).
+        """
         embeddings = self.load_embeddings(method)
         index = self.load_index(method)
         pos = {int(n): i for i, n in enumerate(index.node_ids)}
-        positions = np.array([pos[int(n)] for n in node_ids if int(n) in pos], dtype=np.int64)
-        if len(positions) == 0:
-            return np.zeros(len(node_ids), dtype=np.float32)
-        sims = np.asarray(embeddings[positions], dtype=np.float32) @ query_vec.astype(np.float32)
-        return sims
+        targets = [int(n) for n in node_ids]
+        out = np.zeros(len(targets), dtype=np.float32)
+        pairs = [(j, pos[n]) for j, n in enumerate(targets) if n in pos]
+        if pairs:
+            out_idx = np.array([j for j, _ in pairs], dtype=np.int64)
+            emb_idx = np.array([i for _, i in pairs], dtype=np.int64)
+            qv = np.asarray(query_vec, dtype=np.float32).ravel()
+            out[out_idx] = np.asarray(embeddings[emb_idx], dtype=np.float32) @ qv
+        return out
 
     def personalized_ranks(self, query: str, method: str, top_k_seeds: int | None = None) -> np.ndarray:
         """Calcule le PageRank personnalisé spécifique à la requête à partir des germes sémantiques Top-K."""
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("La requête ne peut pas être vide pour calculer un PageRank personnalisé.")
         k = top_k_seeds or self.cfg.get("graph.personalization_top_k", 20)
         cache_key = f"{method}::{query.strip().lower()}::{k}"
         if cache_key not in self._ppr_cache:
@@ -177,27 +188,20 @@ class SearchEngine:
         Pool de candidats = union du Top-C FAISS et du Top-C BM25 (documenté),
         reclassé avec la formule calibrée du professeur.
         """
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("La requête ne peut pas être vide.")
         method = METHOD_ALIASES.get(method.lower(), method.lower())
         pool = candidate_pool or self.cfg.get("ranking.candidate_pool", 2000)
         bm25 = self.load_bm25()
+        # Un seul encodage de la requête, réutilisé pour la recherche FAISS et le cosinus exact.
         q_vec = self.encode_query(query, method)
-        sem_ids, _ = self.semantic_candidates(query, method, top_k=pool)
+        sem_ids, _ = self.load_index(method).search(q_vec, top_k=pool)
         bm25_top = bm25.search(query, top_k=pool)
         candidate_ids = np.unique(np.concatenate([sem_ids, bm25_top["node_id"].to_numpy(dtype=np.int64)]))
         sims = self.exact_cosine_for_nodes(method, candidate_ids, q_vec)
         bm25_map = bm25.scores_for_nodes(query, candidate_ids)
+        bm25_values = np.array([float(bm25_map.get(int(n), 0.0)) for n in candidate_ids], dtype=np.float64)
 
-        ranks = self.personalized_ranks(query, method) if rank_mode == "personalized" else self.load_global_pagerank()
-        pr_values = np.array([ranks[int(n)] for n in candidate_ids], dtype=np.float64)
-
-        candidates = pd.DataFrame(
-            {
-                "node_id": candidate_ids,
-                "semantic_similarity": sims.astype(float),
-                "bm25_score": [float(bm25_map.get(int(n), 0.0)) for n in candidate_ids],
-                "pagerank_score": pr_values,
-            }
-        )
         if isinstance(lambdas, HybridWeights):
             weights = lambdas
         elif lambdas is not None:
@@ -208,6 +212,31 @@ class SearchEngine:
                 self.cfg.get("ranking.lambda2", 0.35),
                 self.cfg.get("ranking.lambda3", 0.20),
             )
+        # Sans vecteur sémantique (norme nulle) et sans aucun terme lexical reconnu (BM25 nul partout),
+        # BM25.search et FAISS ne renvoient que des positions arbitraires : retourner un ensemble vide
+        # plutôt que de présenter les articles les plus cités par PageRank comme des correspondances.
+        no_signal = float(np.linalg.norm(q_vec)) == 0.0 and not (bm25_values > 0.0).any()
+        candidates = pd.DataFrame(
+            {
+                "node_id": candidate_ids if not no_signal else candidate_ids[:0],
+                "semantic_similarity": sims.astype(float) if not no_signal else sims[:0].astype(float),
+                "bm25_score": bm25_values if not no_signal else bm25_values[:0],
+            }
+        )
+        if no_signal or len(candidates) == 0:
+            candidates["pagerank_score"] = np.array([], dtype=np.float64)
+            return self._decorate(
+                compute_hybrid_ranking(
+                    candidates,
+                    weights=weights,
+                    normalization=self.cfg.get("ranking.normalization", "minmax"),
+                    log_eps=self.cfg.get("ranking.log_eps", 1e-300),
+                )
+            )
+
+        ranks = self.personalized_ranks(query, method) if rank_mode == "personalized" else self.load_global_pagerank()
+        candidates["pagerank_score"] = np.array([ranks[int(n)] for n in candidate_ids], dtype=np.float64)
+
         ranked = compute_hybrid_ranking(
             candidates,
             weights=weights,
