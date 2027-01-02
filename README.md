@@ -2,10 +2,26 @@
 
 ### Moteur de recherche sémantique multi-paradigmes et ordonnancement par graphes sur OGBN-Arxiv
 
-**Projet académique de Master 2 Data Science — Unité « Big Data Mining »**  
+**Projet académique de 2e année Data Science — Unité « Big Data Mining »**  
 Langue du projet et de la documentation : **français**.
 
 ---
+
+## Résultats sur le corpus complet
+
+Exécution sur Kaggle : **169 343 documents** et **1 166 243 citations**. Résultats dans `results/full/`.
+
+- PageRank « from scratch » (α = 0,85) : convergence en 57 itérations.
+- PageRank distribué (GraphFrames) : même top 10 et top 100, écart L1 d'environ 4,2 × 10⁻⁶.
+- Expérience 3, couverture du titre : TF-IDF 0,50 contre TextRank 0,38 ; termes composés par document : 2,85 contre 2,4.
+
+Reproduction : `notebooks/kaggle_full_run.ipynb` (pipeline et expériences, GPU) puis `notebooks/kaggle_graphframes.ipynb` (PageRank distribué, sans GPU). Activer Internet sur Kaggle.
+
+Limites connues :
+
+- NetworkX s'arrête au seuil N × tol : son écart avec les autres PageRank (environ 0,1) ne mesure pas une erreur de GraphFrames.
+- Les « phrases PMI » de l'expérience 3 sont souvent vides : elles sont limitées aux 300 collocations de plus fort PMI, une liste très restreinte.
+- L'application interactive utilise les données locales de développement ; les pages de résultats lisent `results/full/`.
 
 ## 1. Présentation du projet
 
@@ -506,4 +522,4 @@ Résultats vérifiés sur l'état actuel du dépôt :
 
 ---
 
-*Informations d'équipe (à compléter) : Étudiant 1 — [Nom, Matricule] · Prétraitement et Text Mining ; Étudiant 2 — [Nom, Matricule] · Embeddings, graphes et application ; Encadrant : [Nom du professeur] · Université / Master 2 Data Science.*
+*Informations d'équipe (à compléter) : Étudiant 1 — [Nom, Matricule] · Prétraitement et Text Mining ; Étudiant 2 — [Nom, Matricule] · Embeddings, graphes et application ; Encadrant : [Nom du professeur] · Université / 2e année Data Science.*

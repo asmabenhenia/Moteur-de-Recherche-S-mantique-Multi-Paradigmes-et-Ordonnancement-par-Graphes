@@ -1,4 +1,4 @@
-"""Recherche sémantique — recherche hybride interactive sur les artefacts locaux."""
+"""Recherche d'articles : page principale, présentée simplement."""
 
 from __future__ import annotations
 
@@ -11,90 +11,95 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st
 
-from app.components.common import (
-    format_keywords,
-    get_cached_engine,
-    header,
-    require_artifact,
-    show_local_dev_banner,
-)
+from app.components.common import format_keywords, get_cached_engine, show_local_dev_banner
 from app.components.styles import apply_styles
 
-st.set_page_config(page_title="Recherche sémantique", page_icon="🔎", layout="wide")
+st.set_page_config(page_title="Recherche d'articles", page_icon="🔎", layout="wide")
 apply_styles()
-header("Recherche sémantique", "Combiner sémantique dense, appariement lexical BM25 et autorité du graphe")
+
+PRESETS = {
+    "Équilibré": (0.45, 0.35, 0.20),
+    "Par le sens": (0.80, 0.10, 0.10),
+    "Mots exacts": (0.15, 0.75, 0.10),
+    "Articles influents": (0.35, 0.20, 0.45),
+}
+METHODS = {"Transformer (comprend le sens)": "transformer", "LSA (statistique)": "lsa", "FastText (vocabulaire du corpus)": "fasttext"}
+
+st.title("🔎 Trouver des articles scientifiques")
+st.write("**1.** Écrivez un sujet en anglais. **2.** Choisissez le type de classement. **3.** Cliquez sur Rechercher.")
+
+query = st.text_input("Sujet recherché", value="neural network language representation")
+preset = st.radio("Type de classement", list(PRESETS), horizontal=True)
+defaults = PRESETS[preset]
+
+with st.expander("Réglages avancés"):
+    method_label = st.selectbox("Méthode de compréhension du texte", list(METHODS))
+    compare = st.checkbox("Comparer les 3 méthodes côte à côte (plus lent)")
+    personalized = st.checkbox("PageRank personnalisé (influence autour de votre sujet)")
+    l1 = st.slider("λ₁ : proximité de sens", 0.0, 1.0, defaults[0], 0.05, key=f"l1_{preset}")
+    l2 = st.slider("λ₂ : mots identiques (BM25)", 0.0, 1.0, defaults[1], 0.05, key=f"l2_{preset}")
+    l3 = st.slider("λ₃ : influence par les citations (PageRank)", 0.0, 1.0, defaults[2], 0.05, key=f"l3_{preset}")
+    top_k = st.slider("Nombre de résultats", 3, 30, 10)
+
 show_local_dev_banner()
 
-with st.sidebar:
-    st.markdown("### Paramètres de recherche")
-    query = st.text_input("Sujet scientifique / requête", value="neural network language representation")
-    method = st.selectbox("Approche d'embedding", ["transformer", "lsa", "fasttext"], index=0)
-    rank_mode = st.radio("Mode PageRank", ["global", "personalized"], horizontal=True)
-    lambda1 = st.slider("λ₁  Similarité sémantique dense", 0.0, 1.0, 0.45, 0.05)
-    lambda2 = st.slider("λ₂  Score lexical BM25", 0.0, 1.0, 0.35, 0.05)
-    lambda3 = st.slider("λ₃  log(PageRank)", 0.0, 1.0, 0.20, 0.05)
-    top_k = st.slider("Nombre de résultats (Top-K)", 1, 30, 10)
-    run = st.button("Lancer la recherche hybride", type="primary")
-
-if not run:
-    st.info("Ajustez les paramètres puis cliquez sur **Lancer la recherche hybride**. Aucun calcul n'est effectué au démarrage.")
+if not st.button("Rechercher", type="primary"):
     st.stop()
-
 if not query.strip():
-    st.warning("Veuillez saisir une requête non vide (mots-clés scientifiques ou phrase).")
+    st.warning("Écrivez d'abord un sujet.")
+    st.stop()
+if l1 + l2 + l3 <= 0:
+    st.warning("Au moins un des trois poids doit être supérieur à zéro.")
     st.stop()
 
-if lambda1 + lambda2 + lambda3 <= 0:
-    st.warning("Au moins un des poids λ₁, λ₂ ou λ₃ doit être strictement positif.")
-    st.stop()
 
-engine = get_cached_engine()
-try:
-    results = engine.hybrid_search(
+def search(method: str):
+    return get_cached_engine().hybrid_search(
         query=query,
         method=method,
-        rank_mode=rank_mode,
-        lambdas=(lambda1, lambda2, lambda3),
+        rank_mode="personalized" if personalized else "global",
+        lambdas=(l1, l2, l3),
         top_k=top_k,
     )
-except (FileNotFoundError, RuntimeError) as exc:
-    require_artifact(False, f"Artefacts de recherche locaux ({method})", "python run.py --mode dev --stage pipeline")
-    st.error(str(exc))
-    st.stop()
-except ValueError as exc:
-    st.error(f"Paramètres de recherche invalides : {exc}")
+
+
+try:
+    with st.spinner("Recherche en cours (la première fois est plus longue)..."):
+        if compare:
+            all_results = {label: search(name) for label, name in METHODS.items()}
+        else:
+            results = search(METHODS[method_label])
+except (FileNotFoundError, RuntimeError, ValueError) as exc:
+    st.error(f"La recherche a échoué : {exc}")
     st.stop()
 
-cfg = engine.cfg
-st.caption(
-    f"Données `{engine.cfg.mode}` locales · λ = ({lambda1:.2f}, {lambda2:.2f}, {lambda3:.2f}) · "
-    f"normalisation = {cfg.get('ranking.normalization')} · "
-    f"{len(results)} résultats · méthode = {method} · PageRank = {rank_mode}"
-)
+if compare:
+    for column, (label, table) in zip(st.columns(3), all_results.items()):
+        column.subheader(label)
+        for position, title in enumerate(table.get("title", []), start=1):
+            column.write(f"**{position}.** {title}")
+    st.stop()
 
 if results.empty:
-    st.info(
-        "Aucun résultat pertinent : la requête ne contient aucun terme reconnu par l'index lexical BM25 "
-        "et ne produit aucun vecteur sémantique exploitable. Essayez des termes scientifiques plus précis."
-    )
+    st.info("Aucun article trouvé. Essayez d'autres mots, en anglais.")
     st.stop()
 
-st.download_button("Télécharger les résultats (CSV)", results.to_csv(index=False).encode("utf-8"), "semantic_search_results.csv", "text/csv")
+st.success(f"{len(results)} articles trouvés, du plus pertinent au moins pertinent.")
+best = max(float(results["final_score"].abs().max()), 1e-12)
 
-for rank, row in results.iterrows():
+for position, (_, row) in enumerate(results.iterrows(), start=1):
     with st.container(border=True):
-        st.markdown(f"**#{rank + 1} — {row.get('title', 'Sans titre')}**")
-        st.markdown(
-            f'<div class="result-meta">paper_id : {row.get("paper_id")} · node_id : {row.get("node_id")} '
-            f'· année : {row.get("year")} · degré entrant : {row.get("in_degree")}</div>',
-            unsafe_allow_html=True,
-        )
-        st.write(str(row.get("abstract", ""))[:700] + ("…" if len(str(row.get("abstract", ""))) > 700 else ""))
-        st.markdown(
-            f'<span class="pill">Score final : {row["final_score"]:.4f}</span>'
-            f'<span class="pill">Similarité sémantique : {row["semantic_similarity"]:.4f}</span>'
-            f'<span class="pill">BM25 : {row["bm25_score"]:.3f}</span>'
-            f'<span class="pill">PageRank : {row["pagerank_score"]:.3e}</span>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(f"**Mots-clés TextRank :** {format_keywords(row.get('textrank_keywords'))}")
+        st.subheader(f"{position}. {row.get('title', 'Sans titre')}")
+        st.caption(f"Année {row.get('year')} · cité {row.get('in_degree')} fois dans ces données")
+        abstract = str(row.get("abstract", ""))
+        st.write(abstract[:350] + ("…" if len(abstract) > 350 else ""))
+        st.markdown(f"**Mots-clés :** {format_keywords(row.get('textrank_keywords'))}")
+        with st.expander("Pourquoi ce résultat ?"):
+            a, b, c, d = st.columns(4)
+            a.metric("Score final", f"{row['final_score']:.3f}")
+            b.metric("Proximité de sens", f"{row['semantic_similarity']:.3f}")
+            c.metric("Mots identiques (BM25)", f"{row['bm25_score']:.2f}")
+            d.metric("PageRank", f"{row['pagerank_score']:.2e}")
+            st.write(abstract)
+
+st.download_button("Télécharger les résultats (CSV)", results.to_csv(index=False).encode("utf-8"), "resultats.csv", "text/csv")
